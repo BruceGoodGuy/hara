@@ -45,6 +45,8 @@ importers:
 
   packages/core: {}
 
+  packages/crypto: {}
+
 packages:
 
   '@astrojs/cloudflare@14.4.10':
