@@ -1,0 +1,97 @@
+---
+// Public calorie and macro calculator. Prerendered; the calculation runs in the browser
+// with the same @hara/core code the API uses, so no request leaves the page.
+import { pick, t } from "../i18n";
+
+const L = "vi" as const;
+const title = `${t(L, "calc.title")} — Hara`;
+const description = t(L, "calc.description");
+const activities = ["sedentary", "sedentary_training", "active", "very_active"] as const;
+const goals = ["lose", "cut_preserve", "maintain", "muscle", "gain"] as const;
+const strings = JSON.stringify(pick(L, "calc."));
+---
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL("/tinh-calo", Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <main>
+      <h1>{t(L, "calc.title")}</h1>
+      <p>{description}</p>
+      <form id="calc" data-strings={strings} novalidate>
+        <fieldset>
+          <legend>{t(L, "calc.sex")}</legend>
+          <label><input type="radio" name="sex" value="male" checked /> {t(L, "calc.sex.male")}</label>
+          <label><input type="radio" name="sex" value="female" /> {t(L, "calc.sex.female")}</label>
+        </fieldset>
+        <label>{t(L, "calc.age")} <input name="age" type="number" inputmode="numeric" min="16" max="100" required /></label>
+        <label>{t(L, "calc.height")} <input name="height" type="number" inputmode="decimal" min="120" max="230" required /></label>
+        <label>{t(L, "calc.weight")} <input name="weight" type="text" inputmode="decimal" required /></label>
+        <label>{t(L, "calc.activity")}
+          <select name="activity">
+            {activities.map((a) => <option value={a}>{t(L, `calc.activity.${a}`)}</option>)}
+          </select>
+        </label>
+        <label>{t(L, "calc.goal")}
+          <select name="goal">
+            {goals.map((g) => <option value={g}>{t(L, `calc.goal.${g}`)}</option>)}
+          </select>
+        </label>
+        <label><input type="checkbox" name="safety" /> {t(L, "calc.safety")}</label>
+        <button type="submit">{t(L, "calc.submit")}</button>
+      </form>
+      <output id="result" for="calc" aria-live="polite"></output>
+      <p><small>{t(L, "calc.disclaimer")}</small></p>
+    </main>
+    <script>
+      import { calculate } from "../lib/calculator";
+
+      const form = document.querySelector<HTMLFormElement>("#calc")!;
+      const out = document.querySelector<HTMLOutputElement>("#result")!;
+      const s = JSON.parse(form.dataset.strings ?? "{}") as Record<string, string>;
+
+      form.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const r = calculate(new FormData(form));
+        out.replaceChildren();
+        if (!r.ok) {
+          const p = document.createElement("p");
+          p.textContent = s[`calc.error.${r.error}`] ?? "";
+          out.append(p);
+          return;
+        }
+        const { targets: x } = r;
+        const rows: [string, string][] = [
+          [s["calc.result.kcal"]!, `${Math.round(x.kcal)} kcal`],
+          [s["calc.result.protein"]!, `${Math.round(x.proteinG)} g`],
+          [s["calc.result.carbs"]!, `${Math.round(x.carbsG)} g`],
+          [s["calc.result.fat"]!, `${Math.round(x.fatG)} g`],
+          [s["calc.result.fiber"]!, `${Math.round(x.fiberG)} g`],
+          [s["calc.result.maintenance"]!, `${Math.round(x.maintenanceKcal)} kcal`],
+        ];
+        const dl = document.createElement("dl");
+        for (const [k, v] of rows) {
+          const dt = document.createElement("dt");
+          const dd = document.createElement("dd");
+          dt.textContent = k;
+          dd.textContent = v;
+          dl.append(dt, dd);
+        }
+        out.append(dl);
+        const notes = [x.floorApplied && "calc.note.floor", x.warnings.includes("carbs_below_5g_per_kg") && "calc.note.carbs"];
+        for (const n of notes) {
+          if (!n) continue;
+          const p = document.createElement("p");
+          p.textContent = s[n] ?? "";
+          out.append(p);
+        }
+      });
+    </script>
+  </body>
+</html>
