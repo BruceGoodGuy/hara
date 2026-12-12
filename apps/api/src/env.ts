@@ -1,7 +1,30 @@
-/** Bindings and variables available to the API Worker. */
+import type { D1Like } from "@hara/db";
+
+/**
+ * Bindings and variables available to the API Worker. Store bindings and secrets are
+ * optional in the type so routes that do not need them (health, targets) work without
+ * them; routes that do need them answer 503 `not_configured` when one is missing.
+ */
 export interface Env {
   APP_ENV: "local" | "preview" | "staging" | "production";
   APP_VERSION: string;
+  /** Public origin of the web app, e.g. https://hara.app (no trailing slash). */
+  APP_ORIGIN?: string;
+  TERMS_VERSION?: string;
+  CONSENT_VERSION?: string;
+  EMAIL_FROM?: string;
+  DB?: D1Like;
+  AUDIT_DB?: D1Like;
+  // Secrets (names only; values are set with `wrangler secret put` by the owner).
+  EMAIL_HASH_KEY?: string;
+  PII_KEY?: string;
+  TURNSTILE_SECRET?: string;
+  RESEND_API_KEY?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
 }
 
-export type AppContext = { Bindings: Env; Variables: { requestId: string } };
+export type AppContext = {
+  Bindings: Env;
+  Variables: { requestId: string; userId?: string };
+};

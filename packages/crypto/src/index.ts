@@ -13,7 +13,7 @@
  * (base64url, no padding).
  */
 
-const subtle = globalThis.crypto.subtle;
+const subtle = crypto.subtle;
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
@@ -51,10 +51,10 @@ const dekAad = (userId: string) => enc.encode(JSON.stringify(["dek", userId]));
 const fieldAad = (userId: string, field: string) => enc.encode(JSON.stringify(["field", userId, field]));
 
 function randomBytes(n: number): Uint8Array<ArrayBuffer> {
-  return globalThis.crypto.getRandomValues(new Uint8Array(n));
+  return crypto.getRandomValues(new Uint8Array(n));
 }
 
-async function aesKey(raw: Uint8Array<ArrayBuffer>, usages: KeyUsage[]): Promise<CryptoKey> {
+async function aesKey(raw: Uint8Array<ArrayBuffer>, usages: ("encrypt" | "decrypt")[]): Promise<CryptoKey> {
   if (raw.length !== 32) throw new CryptoFormatError("Key must be 32 bytes");
   return subtle.importKey("raw", raw, { name: "AES-GCM" }, false, usages);
 }
