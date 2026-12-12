@@ -9,5 +9,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   "workers_dev": false,
-  "vars": { "APP_ENV": "local", "APP_VERSION": "0.0.0" }
+  "vars": { "APP_ENV": "local", "APP_VERSION": "0.0.0", "AI_BUDGET_VND": "0" },
+  "durable_objects": { "bindings": [{ "name": "QUOTA", "class_name": "QuotaLedger" }] },
+  // SQLite-backed classes are the only kind available on the Workers Free plan.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuotaLedger"] }]
 }
