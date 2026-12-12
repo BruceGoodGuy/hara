@@ -1,6 +1,10 @@
 # Hara — Development Harness (v0.1, proposal)
 
-Status: **Proposal, awaiting owner approval.**
+Status: **Approved by the owner on 2026-12-12.**
+
+Current setting (owner, 2026-12-12): while the codebase is new, **every PR waits for
+the owner's review before merge**, whatever its risk level. Agents open PRs and do not
+merge. The low/medium auto-merge in §4 switches on only when the owner says so.
 
 This is how AI agents build Hara. The owner approves a plan; agents do the rest:
 write the requirements, plan, tests, code, review, and deploy. The owner is pulled

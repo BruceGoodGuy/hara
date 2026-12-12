@@ -6,8 +6,8 @@ the person's calorie and macro targets using ingredients sold locally, shows how
 cook them step by step, adapts the targets from morning weigh-ins, and builds a
 shopping list from prices the person enters.
 
-> Status: **planning**. This repository holds the proposed architecture and the
-> development workflow. No application code yet; it starts after the plan is approved.
+> Status: **early development**. The architecture and workflow are approved; code
+> arrives through small pull requests. Hosting starts on the Cloudflare Free plan.
 
 ## Documents
 
@@ -18,7 +18,7 @@ shopping list from prices the person enters.
 | [docs/decisions/](docs/decisions/) | Architecture decision records |
 | [AGENTS.md](AGENTS.md) | Short rules every coding agent follows (Claude Code reads it via CLAUDE.md) |
 
-## Stack (proposed)
+## Stack
 
 - **Web:** Astro 7 on Cloudflare Workers, Preact islands, installable PWA
 - **API:** Hono on Workers, versioned `/v1` REST with an OpenAPI contract (reusable by a future mobile app)
