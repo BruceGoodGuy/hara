@@ -1,0 +1,14 @@
+{
+  "name": "@hara/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.10",
+    "astro": "^7.4.14"
+  }
+}
