@@ -6,3 +6,4 @@
 export * from "./targets";
 export * from "./adaptive";
 export * from "./portions";
+export * from "./quota";
