@@ -57,10 +57,10 @@ const linkRequest = z.strictObject({
 
 export const auth = new Hono<AppContext>();
 
-function onAuthError(err: Error, c: Context<AppContext>) {
+export function onAuthError(err: Error, c: Context<AppContext>) {
   if (err instanceof NotConfiguredError) {
     console.error(JSON.stringify({ level: "error", requestId: c.get("requestId"), message: `not configured: ${err.message}` }));
-    return problem(c, 503, "not_configured", "Sign-in is not configured");
+    return problem(c, 503, "not_configured", "This service is not configured");
   }
   console.error(JSON.stringify({ level: "error", requestId: c.get("requestId"), message: err.message }));
   return problem(c, 500, "internal_error", "Something went wrong");
