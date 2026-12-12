@@ -1,5 +1,7 @@
 # Plan — 0006 Sign-in, sessions and consent
 
+> Superseded: the owner chose in-house auth on 2026-12-12 (see docs/decisions/0002-in-house-auth.md). Kept for history.
+
 **Tóm tắt cho chủ dự án (≤5 dòng):** Thêm đăng nhập bằng link email và Google bằng thư viện
 Better Auth trên D1, cookie phiên `__Host-` an toàn, giới hạn số lần gửi link, Turnstile,
 ghi đồng ý và nhật ký kiểm tra. Rủi ro cao: duyệt kế hoạch này trước, rồi duyệt lần hai
