@@ -1,0 +1,93 @@
+---
+// Sign-in page: email magic link or Google. Prerendered; the form posts JSON to the API
+// on the same origin. Turnstile runs only when PUBLIC_TURNSTILE_SITE_KEY is set; without it
+// (local development) the API skips the check, and everywhere else it fails closed.
+import { pick, t } from "../i18n";
+
+const L = "vi" as const;
+const title = t(L, "signin.title");
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
+const strings = JSON.stringify(pick(L, "signin."));
+---
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={t(L, "signin.description")} />
+    <meta name="robots" content="noindex" />
+    {siteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  </head>
+  <body>
+    <main>
+      <h1>{title}</h1>
+      <p>{t(L, "signin.description")}</p>
+      <form id="signin" data-strings={strings} novalidate>
+        <label>{t(L, "signin.email")} <input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+        <label><input type="checkbox" name="age16" /> {t(L, "signin.age16")}</label>
+        <label>
+          <input type="checkbox" name="terms" />
+          {t(L, "signin.terms.before")}<a href="/dieu-khoan">{t(L, "signin.terms.link")}</a>{t(L, "signin.terms.and")}<a href="/quyen-rieng-tu">{t(L, "signin.privacy.link")}</a>
+        </label>
+        {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
+        <button type="submit">{t(L, "signin.submit")}</button>
+      </form>
+      <p>{t(L, "signin.or")}</p>
+      <p><a id="google" href="/api/v1/auth/google">{t(L, "signin.google")}</a></p>
+      <p id="message" role="status" aria-live="polite"></p>
+      <p><small>{t(L, "signin.note")}</small></p>
+    </main>
+    <script>
+      import { googleUrl, linkRequestBody, messageForRedirect, messageForResponse, validate } from "../lib/signin";
+
+      const form = document.querySelector<HTMLFormElement>("#signin")!;
+      const msg = document.querySelector<HTMLElement>("#message")!;
+      const google = document.querySelector<HTMLAnchorElement>("#google")!;
+      const s = JSON.parse(form.dataset.strings ?? "{}") as Record<string, string>;
+      const hasTurnstile = form.querySelector(".cf-turnstile") !== null;
+      // textContent only: never render text from the URL or the API as HTML.
+      const show = (key: string | null) => { msg.textContent = key ? (s[`signin.${key}`] ?? "") : ""; };
+
+      show(messageForRedirect(new URLSearchParams(location.search).get("error")));
+
+      const values = () => {
+        const d = new FormData(form);
+        return {
+          email: String(d.get("email") ?? ""),
+          age16: d.get("age16") === "on",
+          terms: d.get("terms") === "on",
+          turnstileToken: hasTurnstile ? String(d.get("cf-turnstile-response") ?? "") : "local-dev",
+        };
+      };
+
+      form.addEventListener("change", () => {
+        const v = values();
+        google.href = googleUrl(v.age16, v.terms);
+      });
+
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const v = values();
+        const invalid = validate(v);
+        if (invalid) return show(invalid);
+        const button = form.querySelector("button")!;
+        button.disabled = true;
+        try {
+          const res = await fetch("/api/v1/auth/magic-link", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(linkRequestBody(v)),
+            credentials: "same-origin",
+          });
+          const code = res.status === 202 ? undefined : ((await res.json().catch(() => ({}))) as { code?: string }).code;
+          show(messageForResponse(res.status, code));
+        } catch {
+          show("error.generic");
+        } finally {
+          button.disabled = false;
+          (window as { turnstile?: { reset(): void } }).turnstile?.reset();
+        }
+      });
+    </script>
+  </body>
+</html>
