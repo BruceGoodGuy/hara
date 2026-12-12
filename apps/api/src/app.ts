@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import type { AppContext } from "./env";
 import { problem } from "./problem";
+import { account, auth } from "./auth/routes";
+import { loadSession } from "./auth/session";
 import { targets } from "./routes/targets";
 
 /**
@@ -37,10 +39,13 @@ export function createApp() {
   });
 
   const v1 = new Hono<AppContext>();
+  v1.use("*", loadSession);
   v1.get("/health", (c) =>
     c.json({ status: "ok", version: c.env?.APP_VERSION ?? "unknown" }),
   );
   v1.route("/targets", targets);
+  v1.route("/auth", auth);
+  v1.route("/", account);
   app.route("/v1", v1);
 
   app.notFound((c) => problem(c, 404, "not_found", "Not found"));
