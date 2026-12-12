@@ -1,7 +1,7 @@
 # Hara — Technical Architecture (v0.1, proposal)
 
-Status: **Proposal, awaiting owner approval.** No application code exists yet.
-Last updated: 2026-12-12.
+Status: **Approved by the owner on 2026-12-12**, with one change: launch on the
+Cloudflare **Free** plan (see section 16). Last updated: 2026-12-12.
 
 Hara is a paid, Vietnamese-first meal-planning web app. Each day it gives a person
 recipes that hit their calorie and macro targets using ingredients they can buy
@@ -151,9 +151,9 @@ Main resources (v1 draft):
 |---|---|---|
 | **D1 `hara-core`** | users, auth tables, profiles (non-health), consents, plans, menus, logs, shared recipe library, ingredients, user prices, subscriptions | Relational, SQL, 10 GB per database on Paid, 30-day Time Travel point-in-time restore ([D1 limits](https://developers.cloudflare.com/d1/platform/limits/)) |
 | **D1 `hara-health`** | weigh-ins, body measurements, health-condition tags, intervals.icu tokens — every sensitive column encrypted at the application layer | Separate database = separate binding, separate backup and delete path, required by the separate-consent rule for sensitive data |
-| **D1 `hara-audit`** | append-only audit events | Kept apart so application bugs that delete user rows cannot erase the trail; exported nightly to R2 |
+| **D1 `hara-audit`** | append-only audit events | Kept apart so application bugs that delete user rows cannot erase the trail; exported to R2 once R2 is enabled (section 16) |
 | **Durable Objects** | `UserQuota` (one per user: AI counters, weekly rebuilds, monthly new dishes, VND spent), `AppBudget` (one global: app-wide AI spend) | Strongly consistent single-writer counters. Cloudflare recommends Durable Objects over the rate-limit binding for strict quotas ([rate-limit binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)) |
-| **KV** | feature flags, app config, public lookup caches (ingredient list snapshot), session secondary storage | Read-heavy, eventually consistent data only. Never health data. |
+| **KV** | feature flags, app config, public lookup caches (ingredient list snapshot) | Read-heavy, eventually consistent data only. Never health data. |
 | **R2** | meal photos (for AI recognition, deleted after 30 days), share-card PNGs, data exports (signed URL, expires in 24 h), encrypted backups | Zero egress fees ([R2 pricing](https://developers.cloudflare.com/r2/pricing/)) |
 | **Queues** | `ai-jobs`, `email`, `sync`, `exports`, `deletions` | Retries + dead-letter queues for anything slow or external |
 
@@ -206,7 +206,7 @@ plan.
 | Topic | Decision |
 |---|---|
 | Sign-in methods | Email magic link (single use, 15 min, bound to the requesting browser via a short-lived cookie) and Google OAuth (authorization code + PKCE, `state` and `nonce` checked). No passwords. |
-| Web session | Opaque session id in a `__Host-hara_s` cookie: `HttpOnly; Secure; SameSite=Lax; Path=/`. 30-day sliding expiry, rotated on sign-in and privilege change. Stored in D1, cached in KV for lookups. |
+| Web session | Opaque session id in a `__Host-hara_s` cookie: `HttpOnly; Secure; SameSite=Lax; Path=/`. 30-day sliding expiry, rotated on sign-in and privilege change. Stored in D1 (no KV cache: the Free plan allows only 1,000 KV writes per day). |
 | Why same-origin | The browser calls `hara.<tld>/api/*`; `hara-web` forwards to `hara-api` through a Service Binding. No CORS for the web app, no tokens in JavaScript. |
 | Mobile (later) | Short-lived access token (15 min) + rotating refresh token (reuse detection revokes the family), stored in Keychain / Android Keystore. Same `/v1` endpoints. |
 | CSRF | SameSite=Lax + `Origin` header check on every state-changing request + JSON-only bodies. |
@@ -317,7 +317,7 @@ below. Everything here is enforced by code, config or CI, not by memory.
 
 ### 9.7 Audit, backup, recovery
 - Audit events: sign-in/out, consent change, health read/export/delete, account deletion, admin actions, billing changes, quota overrides.
-- Backups: D1 Time Travel (30 days on Paid) for point-in-time restore; nightly `hara-jobs` export of the three D1 databases to an R2 bucket, encrypted, 35-day retention; quarterly restore drill into staging (documented runbook).
+- Backups: D1 Time Travel (7 days on Free, 30 days on Paid) for point-in-time restore; once R2 is enabled, nightly `hara-jobs` export of the three D1 databases to an R2 bucket, encrypted, 35-day retention; quarterly restore drill into staging (documented runbook).
 - Account deletion: soft-delete immediately (sign-out everywhere), hard-delete across D1/R2 within 7 days by the `deletions` queue, crypto-shred the DEK at once.
 
 ### 9.8 Legal (flag, not legal advice)
@@ -332,9 +332,13 @@ an open item, not solved by architecture.
 ## 10. Payments (placeholder — provider not chosen)
 
 The billing module is provider-agnostic: `subscriptions` table + a `PaymentProvider`
-interface (`createCheckout`, `handleWebhook`, `charge(token)`, `cancel`). A daily
-Cron in `hara-jobs` renews due subscriptions where the provider supports
-merchant-initiated charges.
+interface (`createCheckout`, `handleWebhook`, `cancel`).
+
+Trial and renewal (owner decision, 2026-12-12): the 3-day trial needs **no card or
+payment method**. When the trial or a paid month ends, access to paid features stops
+and the person chooses to pay again; nothing renews automatically in v1. So v1 needs
+only one-off payments (a payment link or QR per month); recurring tokenization is a
+later option, not a requirement.
 
 | Option | Recurring? | Notes |
 |---|---|---|
@@ -344,8 +348,9 @@ merchant-initiated charges.
 | Merchant-of-record (Paddle, Lemon Squeezy, Polar…) | Yes, card subscriptions | Handles tax/receipts abroad; card-only, VND support and payouts to Vietnam need checking |
 | App stores (later) | Yes | Required for in-app purchase inside iOS/Android apps |
 
-Recommendation (AI): start with MoMo subscription + payOS as a fallback for people
-without MoMo; re-evaluate when the mobile app ships.
+Recommendation (AI), updated for no auto-renewal: start with one-off payments
+(payOS VietQR, or a MoMo one-time payment), add MoMo subscription only if the owner
+later wants auto-renewal; re-evaluate when the mobile app ships.
 
 ---
 
@@ -415,7 +420,7 @@ the main cost levers. Revenue at 1,000 users is 49 M VND/month.
 
 ---
 
-## 15. Decisions that need the owner's approval
+## 15. Decisions (approved by the owner on 2026-12-12)
 
 1. Stack: Astro 7 (web) + Hono (API) + Better Auth + D1/DO/KV/R2/Queues on Workers Paid.
 2. Separate D1 databases for core, health and audit; per-user encryption keys with crypto-shredding.
@@ -425,3 +430,44 @@ the main cost levers. Revenue at 1,000 users is 49 M VND/month.
 6. Payment provider shortlist (proposal: MoMo subscription + payOS fallback) — needs a business merchant account, which only the owner can open.
 7. Production release gate: auto-deploy after all checks for low/medium-risk changes; owner approval for high-risk ones (see harness §4).
 8. Domain name (not chosen yet).
+
+---
+
+## 16. Free plan profile (launch configuration)
+
+The owner chose to launch on the Workers **Free** plan. Free-plan limits below come
+from Cloudflare's official pages, read 2026-12-12
+([Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/),
+[Workers limits](https://developers.cloudflare.com/workers/platform/limits/),
+[D1 limits](https://developers.cloudflare.com/d1/platform/limits/),
+[AI Gateway limits](https://developers.cloudflare.com/ai-gateway/reference/limits/)).
+
+| Product | Free limit | How Hara stays inside it | Upgrade trigger |
+|---|---|---|---|
+| Workers requests | 100,000 per day | Public recipe/guide pages are **prerendered to static assets** at build time, so reading them uses no Worker request. Only `/app` data calls and auth hit Workers. | Sustained > 70,000 requests/day |
+| Workers CPU | **10 ms per request** (and per Cron run) | Keep each request small: no SSR for public pages, menu solver runs **in the browser** from `packages/core` (pure TypeScript) and the API only re-validates totals; AI calls wait on network (wall time), which does not count as CPU. CI runs a CPU budget test on hot endpoints. | Any endpoint that needs > 10 ms CPU at p99 |
+| Subrequests | 50 per invocation | API batches D1 queries with `db.batch()` | Rarely an issue |
+| Cron Triggers | 5 per account | Use 2: daily maintenance, weekly menu batch | Need more schedules |
+| D1 | 500 MB per database, 10 databases, 5 M rows read and 100,000 rows written per day, 50 queries per invocation, Time Travel 7 days | Three databases (core, health, audit); indexes on every foreign key; writes are small | Any database > 400 MB, or > 70,000 writes/day |
+| KV | 100,000 reads and 1,000 writes per day | Config and feature flags only (written rarely). No sessions in KV. | Need a write-heavy cache |
+| Durable Objects | SQLite-backed only; 100,000 requests and 13,000 GB-s per day | Only `UserQuota` and `AppBudget`, called only on AI actions | > 70,000 AI-related calls/day |
+| Queues | 10,000 operations per day (a message costs about 3: write, read, delete) | Only AI jobs and email; roughly 3,000 messages/day | More background work |
+| AI Gateway | 10 gateways, 100,000 stored logs | One gateway; log metadata only | Need longer log retention |
+| R2 | Has a free tier, but **not used at launch** (AI: enabling R2 asks for a payment method on the account, which conflicts with "free, no card"; verify in the dashboard) | No meal-photo uploads in v1; share cards are drawn in the browser (canvas) and downloaded/shared directly; no file exports beyond JSON download | Need photo recognition, server-side share images or off-database backups |
+| Turnstile, WAF managed free ruleset, Cloudflare Access (≤ 50 users) | Free | Used as planned | — |
+
+What changes versus sections 2–14 while on Free:
+
+1. No R2: meal-photo recognition, server-rendered share cards and nightly R2 backups
+   are postponed. Backups rely on D1 Time Travel (7 days) plus a weekly manual
+   `wrangler d1 export` by the owner (runbook to be written).
+2. Public pages are prerendered, not SSR + edge cache. Publishing new library recipes
+   to public pages needs a rebuild/deploy (CI does it on merge; a daily rebuild is
+   enough at launch).
+3. The menu solver and portion scaling run client-side; the API recomputes and checks
+   the totals before saving, so the client cannot store wrong numbers.
+4. Sessions are read from D1 on each `/app` API call (one indexed row read).
+5. Gradual deployments and Workers Versions are available on Free; preview URLs work.
+
+Moving to Workers Paid ($5/month) lifts all the "upgrade trigger" limits at once and
+needs no code change, only re-enabling the paid-only choices above.
