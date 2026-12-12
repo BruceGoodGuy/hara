@@ -23,7 +23,7 @@ shopping list from prices the person enters.
 - **Web:** Astro 7 on Cloudflare Workers, Preact islands, installable PWA
 - **API:** Hono on Workers, versioned `/v1` REST with an OpenAPI contract (reusable by a future mobile app)
 - **Data:** Cloudflare D1 (core, health — field-encrypted, audit), Durable Objects (AI quotas), KV, R2, Queues
-- **Auth:** email magic link + Google sign-in (Better Auth)
+- **Auth:** email magic link + Google sign-in (in-house, see `docs/decisions/0002-in-house-auth.md`)
 - **AI:** Anthropic (default) or OpenAI through Cloudflare AI Gateway, with per-user cost caps
 
 ## Planned layout

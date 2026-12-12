@@ -8,7 +8,7 @@ data, a backend a future mobile app can reuse, and low running cost.
 
 ## Decision
 Astro 7 on Workers for the web; Hono API Worker with a versioned `/v1` contract;
-Better Auth (magic link + Google); D1 split into core, health (field-encrypted) and
+magic link + Google sign-in (in-house, superseded in part by ADR 0002); D1 split into core, health (field-encrypted) and
 audit; Durable Objects for AI quotas and the app budget; KV for config; R2 for files
 and backups; Queues + a jobs Worker for slow work; AI through AI Gateway.
 Details: `docs/architecture.md`.

@@ -197,11 +197,10 @@ without it, and tests check cross-user access (IDOR) on every endpoint.
 
 ## 6. Auth and sessions
 
-**Library: Better Auth** (TypeScript, runs on Workers, D1 via its Kysely/Drizzle
-adapter; plugins for magic link and bearer tokens —
-[magic link plugin](https://better-auth.com/docs/plugins/magic-link)).
-Verify D1 compatibility and the exact plugin versions in the first implementation
-plan.
+**Implementation: in-house** (`apps/api/src/auth/`), see
+[ADR 0002](decisions/0002-in-house-auth.md). Emails are stored encrypted and looked up by
+an HMAC, which off-the-shelf auth libraries do not support; the code is small and covered
+by tests. Session ids, magic-link tokens and OAuth state are stored only as SHA-256 hashes.
 
 | Topic | Decision |
 |---|---|
@@ -422,7 +421,7 @@ the main cost levers. Revenue at 1,000 users is 49 M VND/month.
 
 ## 15. Decisions (approved by the owner on 2026-12-12)
 
-1. Stack: Astro 7 (web) + Hono (API) + Better Auth + D1/DO/KV/R2/Queues on Workers Paid.
+1. Stack: Astro 7 (web) + Hono (API) + in-house auth (ADR 0002) + D1/DO/KV/R2/Queues on Workers Paid.
 2. Separate D1 databases for core, health and audit; per-user encryption keys with crypto-shredding.
 3. Same-origin BFF for the web (service binding) and bearer tokens only for the future mobile app.
 4. AI quota enforcement in Durable Objects with reserve-then-settle; Anthropic default, OpenAI fallback, both via AI Gateway.
