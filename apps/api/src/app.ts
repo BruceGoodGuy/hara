@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import type { AppContext } from "./env";
 import { problem } from "./problem";
+import { targets } from "./routes/targets";
 
 /**
  * Builds the API application. Kept separate from the Worker entry so tests can
@@ -39,6 +40,7 @@ export function createApp() {
   v1.get("/health", (c) =>
     c.json({ status: "ok", version: c.env?.APP_VERSION ?? "unknown" }),
   );
+  v1.route("/targets", targets);
   app.route("/v1", v1);
 
   app.notFound((c) => problem(c, 404, "not_found", "Not found"));
