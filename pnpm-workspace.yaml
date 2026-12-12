@@ -1,0 +1,12 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Supply-chain guard: do not install versions published less than 7 days ago.
+minimumReleaseAge: 10080
+
+# pnpm blocks dependency install scripts by default; only these may run them.
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+  - sharp

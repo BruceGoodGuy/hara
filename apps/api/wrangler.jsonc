@@ -1,0 +1,13 @@
+{
+  // hara-api: the only Worker that owns data stores and third-party calls.
+  // No account_id or secrets here; CI injects them. Bindings are added by the PRs
+  // that need them (D1, Durable Objects, Queues) — see docs/architecture.md.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "hara-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "workers_dev": false,
+  "vars": { "APP_ENV": "local", "APP_VERSION": "0.0.0" }
+}

@@ -1,0 +1,21 @@
+---
+// Placeholder landing page. Copy and design come from the approved prototype later.
+const title = "Hara — ăn đủ, không quá";
+const description =
+  "Thực đơn mỗi ngày đúng calo và đạm, từ nguyên liệu dễ mua, kèm hướng dẫn nấu cho người mới.";
+---
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL("/", Astro.site)} />
+  </head>
+  <body>
+    <main>
+      <h1>Hara</h1>
+      <p>{description}</p>
+    </main>
+  </body>
+</html>
