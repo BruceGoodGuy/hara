@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.dev.vars)",
+      "Read(./.dev.vars.*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/*.pem)",
+      "Bash(wrangler deploy*--env production*)",
+      "Bash(wrangler deploy*--env=production*)",
+      "Bash(wrangler versions deploy*)",
+      "Bash(wrangler secret*)",
+      "Bash(wrangler d1 execute*--remote*)",
+      "Bash(wrangler d1 migrations apply*--remote*)",
+      "Bash(git push*main*)",
+      "Bash(git push --force*)"
+    ]
+  }
+}
