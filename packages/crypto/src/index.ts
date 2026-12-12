@@ -29,11 +29,26 @@ function b64u(bytes: Uint8Array): string {
 
 function unb64u(s: string): Uint8Array<ArrayBuffer> {
   if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new CryptoFormatError("Invalid base64url");
-  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  let bin: string;
+  try {
+    bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  } catch {
+    throw new CryptoFormatError("Invalid base64url");
+  }
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
+
+function ivBytes(s: string): Uint8Array<ArrayBuffer> {
+  const iv = unb64u(s);
+  if (iv.length !== 12) throw new CryptoFormatError("IV must be 12 bytes");
+  return iv;
+}
+
+// Associated data is JSON-encoded so ids that contain separators cannot collide.
+const dekAad = (userId: string) => enc.encode(JSON.stringify(["dek", userId]));
+const fieldAad = (userId: string, field: string) => enc.encode(JSON.stringify(["field", userId, field]));
 
 function randomBytes(n: number): Uint8Array<ArrayBuffer> {
   return globalThis.crypto.getRandomValues(new Uint8Array(n));
@@ -67,7 +82,7 @@ export async function createWrappedDek(kek: CryptoKey, kekVersion: number, userI
 async function wrapDek(kek: CryptoKey, kekVersion: number, userId: string, raw: Uint8Array<ArrayBuffer>): Promise<WrappedDek> {
   const iv = randomBytes(12);
   const ct = new Uint8Array(
-    await subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(`dek:${userId}`) }, kek, raw),
+    await subtle.encrypt({ name: "AES-GCM", iv, additionalData: dekAad(userId) }, kek, raw),
   );
   return { wrapped: `k1.${kekVersion}.${b64u(iv)}.${b64u(ct)}`, kekVersion };
 }
@@ -75,10 +90,10 @@ async function wrapDek(kek: CryptoKey, kekVersion: number, userId: string, raw: 
 async function unwrapRaw(kek: CryptoKey, userId: string, wrapped: string): Promise<Uint8Array<ArrayBuffer>> {
   const parts = wrapped.split(".");
   if (parts.length !== 4 || parts[0] !== "k1") throw new CryptoFormatError("Unknown wrapped key format");
-  const iv = unb64u(parts[2]!);
+  const iv = ivBytes(parts[2]!);
   const ct = unb64u(parts[3]!);
   return new Uint8Array(
-    await subtle.decrypt({ name: "AES-GCM", iv, additionalData: enc.encode(`dek:${userId}`) }, kek, ct),
+    await subtle.decrypt({ name: "AES-GCM", iv, additionalData: dekAad(userId) }, kek, ct),
   );
 }
 
@@ -94,8 +109,6 @@ export async function rewrapDek(
   return wrapDek(newKek, newVersion, userId, await unwrapRaw(oldKek, userId, wrapped));
 }
 
-const fieldAad = (userId: string, field: string) => enc.encode(`field:${userId}:${field}`);
-
 export async function encryptField(dek: CryptoKey, userId: string, field: string, plaintext: string): Promise<string> {
   const iv = randomBytes(12);
   const ct = new Uint8Array(
@@ -108,7 +121,7 @@ export async function decryptField(dek: CryptoKey, userId: string, field: string
   const parts = value.split(".");
   if (parts.length !== 3 || parts[0] !== "f1") throw new CryptoFormatError("Unknown field format");
   const pt = await subtle.decrypt(
-    { name: "AES-GCM", iv: unb64u(parts[1]!), additionalData: fieldAad(userId, field) },
+    { name: "AES-GCM", iv: ivBytes(parts[1]!), additionalData: fieldAad(userId, field) },
     dek,
     unb64u(parts[2]!),
   );

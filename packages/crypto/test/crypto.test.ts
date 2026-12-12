@@ -68,4 +68,16 @@ describe("key wrapping", () => {
   it("rejects a KEK of the wrong size", async () => {
     await expect(importKek("c2hvcnQ")).rejects.toThrow(CryptoFormatError);
   });
+
+  it("separators in ids cannot make two fields share associated data", async () => {
+    const { dek } = await setup();
+    const ct = await encryptField(dek, "a:b", "c", "x");
+    await expect(decryptField(dek, "a", "b:c", ct)).rejects.toThrow();
+  });
+
+  it("rejects malformed IVs and base64 as format errors", async () => {
+    const { dek } = await setup();
+    await expect(decryptField(dek, "user_a", "weight", "f1.AAAA.AAAA")).rejects.toThrow(CryptoFormatError);
+    await expect(decryptField(dek, "user_a", "weight", "f1.A.AAAA")).rejects.toThrow(CryptoFormatError);
+  });
 });

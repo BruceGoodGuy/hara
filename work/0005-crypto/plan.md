@@ -9,7 +9,7 @@ risk: **high** (encryption, health data) · size: S
 ## Design
 - AES-256-GCM via WebCrypto, random 96-bit IV per value.
 - Associated data binds each ciphertext to `userId` + field name (blocks copy/paste between users or columns).
-- Per-user DEK wrapped by the KEK (AES-256-GCM, AAD `dek:<userId>`), with `kekVersion` for rotation; `rewrapDek` rotates without touching field ciphertexts.
+- Per-user DEK wrapped by the KEK (AES-256-GCM, AAD `["dek", userId]` (JSON)), with `kekVersion` for rotation; `rewrapDek` rotates without touching field ciphertexts.
 - Versioned string formats `f1.` / `k1.` so the algorithm can change later.
 - No keys or plaintext are logged or returned in errors.
 
