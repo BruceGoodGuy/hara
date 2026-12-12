@@ -10,6 +10,7 @@
     "build": "WRANGLER_SEND_METRICS=false wrangler deploy --dry-run --outdir dist"
   },
   "dependencies": {
+    "@hara/core": "workspace:*",
     "hono": "^4.13.23",
     "zod": "^4.6.7"
   },
