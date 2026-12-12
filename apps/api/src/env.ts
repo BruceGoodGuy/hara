@@ -19,9 +19,15 @@ export interface Env {
   EMAIL_FROM?: string;
   DB?: D1Like;
   AUDIT_DB?: D1Like;
+  /** hara-health: encrypted weigh-ins, conditions and tokens. */
+  HEALTH_DB?: D1Like;
+  /** Version of HEALTH_KEK in use; bump when rotating (old DEKs are rewrapped). */
+  HEALTH_KEK_VERSION?: string;
   // Secrets (names only; values are set with `wrangler secret put` by the owner).
   EMAIL_HASH_KEY?: string;
   PII_KEY?: string;
+  /** Wraps per-user health data keys (base64url, 32 bytes). */
+  HEALTH_KEK?: string;
   TURNSTILE_SECRET?: string;
   RESEND_API_KEY?: string;
   GOOGLE_CLIENT_ID?: string;
