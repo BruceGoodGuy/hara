@@ -39,6 +39,9 @@ importers:
       '@astrojs/cloudflare':
         specifier: ^14.4.10
         version: 14.4.10(@types/node@22.20.7)(astro@7.4.14(@types/node@22.20.7)(esbuild@0.28.2)(yaml@2.9.1))(esbuild@0.28.2)(workerd@1.20261201.1)(wrangler@4.171.0(@cloudflare/workers-types@5.20261203.1)(@types/node@22.20.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(yaml@2.9.1))))(yaml@2.9.1)
+      '@hara/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@22.20.7)(esbuild@0.28.2)(yaml@2.9.1)
@@ -2643,7 +2646,7 @@ snapshots:
 
   '@types/node-fetch@2.6.13':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 22.20.7
       form-data: 4.0.6
 
   '@types/node@18.19.130':

@@ -8,5 +8,7 @@ export default defineConfig({
   site: "https://hara.example",
   output: "static",
   adapter: cloudflare(),
+  // Never inline scripts: the CSP allows scripts from our own origin only (public/_headers).
+  vite: { build: { assetsInlineLimit: 0 } },
   i18n: { defaultLocale: "vi", locales: ["vi", "en"], routing: { prefixDefaultLocale: false } },
 });
