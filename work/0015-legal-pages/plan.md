@@ -6,6 +6,8 @@
   be treated as final. Each page shows a draft banner and is `noindex` until reviewed.
 - Legal text lives in `apps/web/src/content/legal/*.md` (content, not UI strings); page chrome
   strings are in i18n (vi + en). Vietnamese text only for now; an English version is a follow-up.
+- Testing phase (owner, 2026-12-13): MVP is not sold yet, only self and friends test it, so the
+  owner-only gaps are filled with sample values marked `(giá trị mẫu)`; replace them before launch.
 - Facts come from `docs/architecture.md` (sections 5–10). Owner-only facts (legal entity, contact,
   refund policy, notice periods, VAT, payment provider, data locations) are marked `[CẦN ĐIỀN]` /
   `[CẦN XÁC MINH]` and must be filled before launch.

@@ -1,4 +1,4 @@
-Phiên bản: 0.1 (bản nháp) · Ngày hiệu lực: **[CẦN ĐIỀN]**
+Phiên bản: 0.1 (bản nháp) · Ngày hiệu lực: **chưa có hiệu lực, dùng cho giai đoạn thử nghiệm** _(giá trị mẫu)_
 
 Chính sách này giải thích Hara thu thập dữ liệu cá nhân nào của bạn, dùng để làm gì, chia sẻ cho ai, lưu ở đâu, lưu bao lâu và bạn có những quyền gì. Hara là ứng dụng lên thực đơn và tính calo, chất đạm cho người Việt.
 
@@ -6,11 +6,11 @@ Chính sách này giải thích Hara thu thập dữ liệu cá nhân nào của
 
 Bên kiểm soát và xử lý dữ liệu cá nhân của bạn là:
 
-- Tên tổ chức hoặc cá nhân kinh doanh: **[CẦN ĐIỀN]**
-- Mã số thuế hoặc số đăng ký kinh doanh: **[CẦN ĐIỀN]**
-- Địa chỉ: **[CẦN ĐIỀN]**
-- Email liên hệ về dữ liệu cá nhân: **[CẦN ĐIỀN]**
-- Người hoặc bộ phận phụ trách bảo vệ dữ liệu cá nhân: **[CẦN ĐIỀN]**
+- Tên tổ chức hoặc cá nhân kinh doanh: **Nhóm phát triển Hara, giai đoạn thử nghiệm, chưa đăng ký kinh doanh** _(giá trị mẫu)_
+- Mã số thuế hoặc số đăng ký kinh doanh: **Chưa có** _(giá trị mẫu)_
+- Địa chỉ: **Việt Nam** _(giá trị mẫu)_
+- Email liên hệ về dữ liệu cá nhân: **hotro@hara.example** _(giá trị mẫu)_
+- Người hoặc bộ phận phụ trách bảo vệ dữ liệu cá nhân: **người phát triển Hara, liên hệ qua email trên** _(giá trị mẫu)_
 
 Trong chính sách này, "chúng tôi" là bên nêu trên, "bạn" là người dùng Hara.
 
@@ -57,7 +57,7 @@ Theo Nghị định 356/2025/NĐ-CP, thông tin về tình trạng sức khỏe 
 - Hara dùng mô hình AI để gợi ý món ăn, thực đơn và nhận diện món từ ảnh. Nhà cung cấp hiện tại là Anthropic (mặc định) và OpenAI (dự phòng), gọi qua dịch vụ Cloudflare AI Gateway.
 - Chúng tôi **không** gửi tên hay email của bạn cho nhà cung cấp AI. Tuổi được làm tròn. Tình trạng sức khỏe chỉ được gửi dưới dạng nhãn ngắn khi thật cần cho gợi ý (ví dụ "hạn chế đạm nhân purin"), và chỉ khi bạn đã đồng ý cho cả dữ liệu sức khỏe lẫn xử lý bằng AI.
 - Số calo, đạm, giá tiền hiển thị cho bạn do phần mềm của Hara tự tính từ công thức và bảng thành phần thực phẩm, không lấy từ câu trả lời của AI.
-- **[CẦN XÁC MINH]** Điều khoản hiện hành của từng nhà cung cấp AI về việc không dùng dữ liệu gửi qua API để huấn luyện mô hình và thời gian họ lưu dữ liệu.
+- Theo điều khoản dịch vụ API của Anthropic và OpenAI, dữ liệu gửi qua API mặc định không được dùng để huấn luyện mô hình _(giá trị mẫu, cần xác minh với điều khoản hiện hành của từng nhà cung cấp)_.
 
 ## 6. Ai nhận dữ liệu của bạn
 
@@ -70,15 +70,15 @@ Chúng tôi **không bán** dữ liệu cá nhân. Luật Bảo vệ dữ liệu
 | Resend | Gửi email đăng nhập và email thông báo | Email |
 | Google | Đăng nhập bằng Google (nếu bạn chọn) | Thông tin Google cung cấp khi bạn đăng nhập |
 | intervals.icu | Đồng bộ dữ liệu đồng hồ (nếu bạn tự kết nối) | Mã truy cập, dữ liệu bạn cho phép đồng bộ |
-| Cổng thanh toán **[CẦN ĐIỀN: ví dụ MoMo, payOS]** | Thu tiền | Mã giao dịch, số tiền, email |
+| Cổng thanh toán **MoMo, payOS** _(giá trị mẫu)_ | Thu tiền | Mã giao dịch, số tiền, email |
 
 Chúng tôi cũng có thể cung cấp dữ liệu khi cơ quan nhà nước có thẩm quyền yêu cầu theo đúng quy định pháp luật.
 
 ## 7. Chuyển dữ liệu ra nước ngoài
 
-Máy chủ và các nhà cung cấp nêu ở mục 6 đặt ở ngoài Việt Nam, nên dữ liệu của bạn được chuyển và lưu trữ ở nước ngoài. Vị trí lưu trữ: **[CẦN XÁC MINH: khu vực đặt dữ liệu của Cloudflare D1, R2 và từng nhà cung cấp]**.
+Máy chủ và các nhà cung cấp nêu ở mục 6 đặt ở ngoài Việt Nam, nên dữ liệu của bạn được chuyển và lưu trữ ở nước ngoài. Vị trí lưu trữ: **Cloudflare ở khu vực châu Á – Thái Bình Dương; Anthropic, OpenAI và Resend ở Hoa Kỳ** _(giá trị mẫu)_.
 
-Theo Điều 20 Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, chúng tôi lập hồ sơ đánh giá tác động chuyển dữ liệu cá nhân ra nước ngoài và gửi cơ quan chuyên trách bảo vệ dữ liệu cá nhân. Tình trạng hồ sơ: **[CẦN ĐIỀN]**.
+Theo Điều 20 Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, chúng tôi lập hồ sơ đánh giá tác động chuyển dữ liệu cá nhân ra nước ngoài và gửi cơ quan chuyên trách bảo vệ dữ liệu cá nhân. Tình trạng hồ sơ: **chưa nộp; sẽ nộp trong vòng 60 ngày kể từ lần chuyển dữ liệu đầu tiên khi Hara chính thức hoạt động** _(giá trị mẫu)_.
 
 ## 8. Lưu trữ bao lâu
 
@@ -89,8 +89,8 @@ Theo Điều 20 Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, chún
 | Ảnh món ăn | Tự xóa sau 30 ngày |
 | File dữ liệu bạn tải về | Link tải hết hạn sau 24 giờ |
 | Bản sao lưu | Tối đa 35 ngày, đã mã hóa |
-| Thanh toán, hóa đơn | **[CẦN ĐIỀN: theo thời hạn lưu chứng từ kế toán]** |
-| Nhật ký kiểm toán, bảo mật | **[CẦN ĐIỀN]** |
+| Thanh toán, hóa đơn | **10 năm, theo thời hạn lưu chứng từ kế toán** _(giá trị mẫu)_ |
+| Nhật ký kiểm toán, bảo mật | **1 năm** _(giá trị mẫu)_ |
 
 Khi bạn xóa tài khoản, chúng tôi đăng xuất bạn trên mọi thiết bị ngay lập tức, hủy khóa mã hóa dữ liệu sức khỏe ngay, và xóa hẳn dữ liệu còn lại trong vòng 7 ngày. Bản sao lưu cũ hết hạn theo chu kỳ ở bảng trên.
 
@@ -105,7 +105,7 @@ Theo Điều 4 Luật Bảo vệ dữ liệu cá nhân, bạn có quyền:
 - nhận bản sao dữ liệu của mình;
 - khiếu nại, tố cáo, khởi kiện và yêu cầu bồi thường thiệt hại theo quy định pháp luật.
 
-Bạn tự làm được hầu hết các việc này trong phần cài đặt của Hara: tải dữ liệu về, xóa dữ liệu sức khỏe, bật hoặc tắt từng mục đồng ý, xóa tài khoản. Với các yêu cầu khác, hãy gửi email tới địa chỉ ở mục 1. Chúng tôi phản hồi trong thời hạn pháp luật quy định **[CẦN XÁC MINH: thời hạn theo Nghị định 356/2025/NĐ-CP]**.
+Bạn tự làm được hầu hết các việc này trong phần cài đặt của Hara: tải dữ liệu về, xóa dữ liệu sức khỏe, bật hoặc tắt từng mục đồng ý, xóa tài khoản. Với các yêu cầu khác, hãy gửi email tới địa chỉ ở mục 1. Chúng tôi phản hồi trong thời hạn pháp luật quy định, **trong vòng 30 ngày** _(giá trị mẫu)_.
 
 Việc rút lại đồng ý không ảnh hưởng tới tính hợp pháp của việc xử lý đã làm trước khi bạn rút.
 
@@ -123,7 +123,7 @@ Chúng tôi dùng kết nối mã hóa (HTTPS), mã hóa dữ liệu sức khỏ
 
 ## 13. Thay đổi chính sách
 
-Khi thay đổi chính sách này, chúng tôi đăng bản mới trên trang này và báo cho bạn qua email hoặc trong ứng dụng ít nhất **[CẦN ĐIỀN]** ngày trước khi áp dụng. Nếu thay đổi thêm mục đích xử lý mới cần đồng ý, chúng tôi sẽ hỏi lại bạn.
+Khi thay đổi chính sách này, chúng tôi đăng bản mới trên trang này và báo cho bạn qua email hoặc trong ứng dụng ít nhất **7 ngày** _(giá trị mẫu)_ trước khi áp dụng. Nếu thay đổi thêm mục đích xử lý mới cần đồng ý, chúng tôi sẽ hỏi lại bạn.
 
 ## 14. Liên hệ và khiếu nại
 

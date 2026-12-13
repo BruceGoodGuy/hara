@@ -1,13 +1,13 @@
-Phiên bản: 0.1 (bản nháp) · Ngày hiệu lực: **[CẦN ĐIỀN]**
+Phiên bản: 0.1 (bản nháp) · Ngày hiệu lực: **chưa có hiệu lực, dùng cho giai đoạn thử nghiệm** _(giá trị mẫu)_
 
 Điều khoản này là thỏa thuận giữa bạn và bên cung cấp Hara khi bạn dùng Hara, ứng dụng lên thực đơn và tính calo, chất đạm cho người Việt. Khi tạo tài khoản và đánh dấu đồng ý, bạn chấp nhận Điều khoản này và [Chính sách quyền riêng tư](/quyen-rieng-tu).
 
 ## 1. Bên cung cấp dịch vụ
 
-- Tên tổ chức hoặc cá nhân kinh doanh: **[CẦN ĐIỀN]**
-- Mã số thuế hoặc số đăng ký kinh doanh: **[CẦN ĐIỀN]**
-- Địa chỉ: **[CẦN ĐIỀN]**
-- Email hỗ trợ: **[CẦN ĐIỀN]**
+- Tên tổ chức hoặc cá nhân kinh doanh: **Nhóm phát triển Hara, giai đoạn thử nghiệm, chưa đăng ký kinh doanh** _(giá trị mẫu)_
+- Mã số thuế hoặc số đăng ký kinh doanh: **Chưa có** _(giá trị mẫu)_
+- Địa chỉ: **Việt Nam** _(giá trị mẫu)_
+- Email hỗ trợ: **hotro@hara.example** _(giá trị mẫu)_
 
 ## 2. Hara không phải lời khuyên y khoa
 
@@ -26,17 +26,17 @@ Phiên bản: 0.1 (bản nháp) · Ngày hiệu lực: **[CẦN ĐIỀN]**
 ## 4. Gói dịch vụ và thanh toán
 
 - Một số công cụ, như trang tính calo, dùng miễn phí không cần tài khoản.
-- Gói trả phí có giá **49.000 đồng mỗi tháng** **[CẦN XÁC NHẬN: giá đã gồm thuế giá trị gia tăng chưa]**.
+- Gói trả phí có giá **49.000 đồng mỗi tháng**, đã gồm thuế giá trị gia tăng nếu có _(giá trị mẫu)_. Trong giai đoạn thử nghiệm hiện nay, Hara chưa thu tiền.
 - **Dùng thử 3 ngày** không cần thẻ hay phương thức thanh toán.
 - **Không tự gia hạn, không tự trừ tiền.** Khi hết thời gian dùng thử hoặc hết tháng đã trả, các tính năng trả phí tạm dừng. Bạn tự chọn có trả tiếp hay không.
-- Thanh toán qua **[CẦN ĐIỀN: cổng thanh toán, ví dụ MoMo, payOS]**. Hara không lưu số thẻ hay thông tin tài khoản ngân hàng của bạn.
+- Thanh toán qua **MoMo hoặc payOS (chuyển khoản VietQR)** _(giá trị mẫu)_. Hara không lưu số thẻ hay thông tin tài khoản ngân hàng của bạn.
 - Để giữ chi phí ổn định cho mọi người, mỗi gói có hạn mức sử dụng các tính năng AI. Hạn mức hiện hành được hiển thị trong ứng dụng.
-- Nếu giá thay đổi, chúng tôi báo trước ít nhất **[CẦN ĐIỀN]** ngày. Giá mới không áp dụng cho tháng bạn đã trả.
+- Nếu giá thay đổi, chúng tôi báo trước ít nhất **7 ngày** _(giá trị mẫu)_. Giá mới không áp dụng cho tháng bạn đã trả.
 
 ## 5. Ngừng dùng và hoàn tiền
 
 - Vì gói không tự gia hạn, bạn ngừng dùng bằng cách không trả tiền cho tháng tiếp theo. Không cần thao tác hủy.
-- Chính sách hoàn tiền: **[CẦN ĐIỀN: ví dụ có hoàn tiền trong một số ngày đầu hay không, cách yêu cầu, thời gian xử lý]**.
+- Chính sách hoàn tiền: **nếu không hài lòng, bạn gửi email trong vòng 7 ngày kể từ ngày trả tiền để được hoàn toàn bộ tiền của tháng đó; chúng tôi hoàn trong vòng 7 ngày làm việc qua kênh bạn đã thanh toán** _(giá trị mẫu)_.
 - Nếu bạn bị trừ tiền trùng hoặc trừ sai do lỗi của Hara hoặc cổng thanh toán, chúng tôi hoàn lại khoản bị trừ sai sau khi kiểm tra.
 
 ## 6. Dữ liệu và nội dung của bạn
@@ -61,18 +61,18 @@ Nếu bạn phát hiện lỗ hổng bảo mật, hãy báo cho chúng tôi qua 
 
 - Bạn có thể xóa tài khoản bất cứ lúc nào.
 - Chúng tôi có thể tạm khóa hoặc chấm dứt tài khoản vi phạm mục 7. Chúng tôi báo trước và nêu lý do, trừ khi cần hành động ngay để bảo vệ hệ thống hoặc người dùng khác.
-- Nếu chúng tôi ngừng cung cấp Hara mà không do lỗi của bạn, chúng tôi báo trước **[CẦN ĐIỀN]** ngày và **[CẦN XÁC NHẬN: hoàn phần tiền của thời gian chưa dùng]**.
+- Nếu chúng tôi ngừng cung cấp Hara mà không do lỗi của bạn, chúng tôi báo trước **30 ngày** _(giá trị mẫu)_ và **hoàn phần tiền của thời gian chưa dùng** _(giá trị mẫu)_.
 
 ## 9. Trách nhiệm
 
 - Chúng tôi cố gắng giữ Hara hoạt động ổn định và chính xác, nhưng không cam kết dịch vụ luôn không gián đoạn hay không có lỗi.
 - Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm về thiệt hại phát sinh từ việc bạn dùng thông tin của Hara thay cho ý kiến chuyên môn y tế.
-- Mức trách nhiệm tối đa: **[CẦN ĐIỀN, luật sư xem: ví dụ bằng số tiền bạn đã trả trong một khoảng thời gian]**.
+- Mức trách nhiệm tối đa: **bằng số tiền bạn đã trả cho Hara trong 3 tháng gần nhất** _(giá trị mẫu)_.
 - Điều khoản này không loại trừ hay hạn chế trách nhiệm mà pháp luật không cho phép loại trừ, và không làm mất các quyền của bạn với tư cách người tiêu dùng.
 
 ## 10. Thay đổi điều khoản
 
-Khi thay đổi Điều khoản này, chúng tôi đăng bản mới trên trang này và báo cho bạn qua email hoặc trong ứng dụng ít nhất **[CẦN ĐIỀN]** ngày trước khi áp dụng. Nếu không đồng ý, bạn có thể ngừng dùng và xóa tài khoản.
+Khi thay đổi Điều khoản này, chúng tôi đăng bản mới trên trang này và báo cho bạn qua email hoặc trong ứng dụng ít nhất **7 ngày** _(giá trị mẫu)_ trước khi áp dụng. Nếu không đồng ý, bạn có thể ngừng dùng và xóa tài khoản.
 
 ## 11. Luật áp dụng và giải quyết tranh chấp
 
