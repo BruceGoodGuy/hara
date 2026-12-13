@@ -30,7 +30,7 @@ const L = "vi" as const;
       <button class="tb" id="bnotes" hidden></button>
     </div>
     <div class="stage">
-      <div class="device" id="device" data-save-error={t(L, "app.saveError")} data-weight-error={t(L, "app.weightError")} data-meals-error={t(L, "app.mealsError")}>
+      <div class="device" id="device" data-save-error={t(L, "app.saveError")} data-weight-error={t(L, "app.weightError")} data-meals-error={t(L, "app.mealsError")} data-ai-signin={t(L, "app.aiSignin")} data-ai-working={t(L, "app.aiWorking")} data-ai-quota={t(L, "app.aiQuota")} data-ai-off={t(L, "app.aiOff")} data-ai-error={t(L, "app.aiError")}>
         <div class="screen" id="screen"></div>
         <div id="layer"></div>
         <div id="toast" aria-live="polite"></div>
@@ -47,6 +47,19 @@ const L = "vi" as const;
         <div class="row">
           <button value="no">{t(L, "health.no")}</button>
           <button value="yes" class="yes">{t(L, "health.yes")}</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="aiconsent" class="hconsent" aria-labelledby="aiconsent-t">
+      <form method="dialog">
+        <h2 id="aiconsent-t">{t(L, "ai.title")}</h2>
+        <p>{t(L, "ai.what")}</p>
+        <p>{t(L, "ai.how")}</p>
+        <p>{t(L, "ai.withdraw")} <a href="/app/du-lieu">{t(L, "health.page")}</a></p>
+        <p class="draft">{t(L, "health.draft")}</p>
+        <div class="row">
+          <button value="no">{t(L, "ai.no")}</button>
+          <button value="yes" class="yes">{t(L, "ai.yes")}</button>
         </div>
       </form>
     </dialog>

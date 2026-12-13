@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeTargets } from "@hara/core";
-import { activityOf, dailySeries, fromApi, loadProfile, localDay, logout, me, saveMeals, saveProfile, saveWeighIn, screenTargets, signedIn, toApi, withdrawAndDelete, type ScreenProfile } from "../src/app/account";
+import { activityOf, dailySeries, fromApi, loadProfile, localDay, logout, me, requestAiDish, saveMeals, saveProfile, saveWeighIn, screenTargets, signedIn, toApi, withdrawAndDelete, type ScreenProfile } from "../src/app/account";
 
 const base: ScreenProfile = { age: 28, sex: "f", h: 160, w: 64, job: 0, train: 1, goal: "lose", lvl: 0, budget: 350000, avoid: ["ngò"], once: true };
 
@@ -120,11 +120,19 @@ describe("weigh-ins", () => {
     expect(r.calls).toEqual([`PUT /api/v1/me/meals/2026-12-13 ${JSON.stringify({ meals })}`]);
   });
 
+  it("asks for an AI dish with only a library dish id and reports problem codes", async () => {
+    const ok = recorder(() => new Response(JSON.stringify({ dish: { id: "ai_x" } }), { status: 200 }));
+    expect(await requestAiDish("pho_bo", ok.f)).toEqual({ dish: { id: "ai_x" } });
+    expect(ok.calls).toEqual(['POST /api/v1/ai/dishes {"likeDishId":"pho_bo"}']);
+    const full = recorder(() => new Response(JSON.stringify({ code: "quota_exceeded" }), { status: 429 }));
+    expect(await requestAiDish("pho_bo", full.f)).toEqual({ error: "quota_exceeded" });
+  });
+
   it("reads the health consent from the account", async () => {
     const on = recorder(() => new Response(JSON.stringify({ consents: [{ purpose: "health_data" }] }), { status: 200 }));
-    expect(await me(on.f)).toEqual({ healthConsent: true });
+    expect(await me(on.f)).toEqual({ healthConsent: true, aiConsent: false });
     const off = recorder(() => new Response(JSON.stringify({ consents: [] }), { status: 200 }));
-    expect(await me(off.f)).toEqual({ healthConsent: false });
+    expect(await me(off.f)).toEqual({ healthConsent: false, aiConsent: false });
     expect(await me(recorder(() => new Response(null, { status: 401 })).f)).toBeNull();
   });
 

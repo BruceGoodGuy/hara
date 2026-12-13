@@ -151,5 +151,20 @@
   "health.page.grant": "Allow saving my weight and meals",
   "health.page.done": "Consent withdrawn and saved weights and meals deleted.",
   "health.page.error": "That didn't work. Try again later.",
-  "health.page.back": "Back to the app"
+  "health.page.back": "Back to the app",
+  "ai.title": "Let Hara use AI to write new dishes?",
+  "ai.what": "When you ask, Hara sends the ingredient names and the calorie and protein level of the dish you're viewing to Anthropic (USA), the company that provides the AI model, to write a new dish. Hara does not send your name, email, weight or health conditions.",
+  "ai.how": "The app works out the new dish's calories and protein from the ingredient table, not from the AI. Dishes written by AI are not reviewed by a person yet, so check them before you cook.",
+  "ai.withdraw": "You can withdraw consent at any time on the Health data page. If you say no, the app still works; it just doesn't write AI dishes.",
+  "ai.yes": "Use AI",
+  "ai.no": "Don't use AI",
+  "ai.page.on": "You allow Hara to use AI to write new dishes.",
+  "ai.page.off": "Hara is not using AI for you.",
+  "ai.page.revoke": "Withdraw AI consent",
+  "ai.page.grant": "Allow AI",
+  "app.aiSignin": "Sign in to ask AI for a dish.",
+  "app.aiWorking": "AI is writing a dish, one moment.",
+  "app.aiQuota": "No new dishes left this period.",
+  "app.aiOff": "AI dish suggestions aren't turned on yet.",
+  "app.aiError": "AI couldn't write a dish. Try again later."
 }

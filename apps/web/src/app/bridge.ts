@@ -6,14 +6,16 @@
  */
 import { weightTrend } from "@hara/core";
 import {
-  dailySeries, fromApi, loadMeals, loadProfile, loadWeighIns, localDay, logout, me, saveMeals, saveProfile,
-  saveWeighIn, screenTargets, setHealthConsent, toApi, type ScreenProfile, type WeighIn,
+  dailySeries, fromApi, loadMeals, loadProfile, loadWeighIns, localDay, logout, me, requestAiDish, saveMeals,
+  saveProfile, saveWeighIn, screenTargets, setAiConsent, setHealthConsent, toApi, type AiDish, type ScreenProfile,
+  type WeighIn,
 } from "./account";
 import { eatenMeals, stillEaten, type RealDay } from "./real-week";
 
 interface AppHandle {
   st: { prof: ScreenProfile; fresh: boolean; newb: boolean; scr: string; w: number; checked: boolean; ate?: string[] };
   render: () => void; toast: (m: string) => void; act: (a: string) => void; today: () => RealDay | undefined;
+  go: (s: string) => void;
 }
 const app = () => (globalThis as { haraApp?: AppHandle }).haraApp;
 const year = () => new Date().getFullYear();
@@ -22,9 +24,55 @@ const device = () => document.getElementById("device")?.dataset ?? {};
 
 let account = false;
 let consent = false;
+let aiConsent = false;
+let aiBusy = false;
+/** AI dishes written this session; their text is model output, so it is escaped before the screens see it. */
+const aiDishes = new Map<string, AiDish>();
+const esc = (t: string) => t.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 let asked = false;
 let weightKg = 0;
 let history: WeighIn[] = [];
+
+// ---------- AI dishes ----------
+async function askAiDish(likeId: string) {
+  const a = app();
+  if (!a || aiBusy) return;
+  if (!account) return a.toast(device().aiSignin ?? "");
+  if (!aiConsent) {
+    const d = document.getElementById("aiconsent") as HTMLDialogElement | null;
+    if (!d) return;
+    d.onclose = async () => {
+      if (d.returnValue !== "yes") return;
+      aiConsent = await setAiConsent(true);
+      if (aiConsent) await askAiDish(likeId);
+      else a.toast(device().aiError ?? "");
+    };
+    d.showModal();
+    return;
+  }
+  aiBusy = true;
+  a.toast(device().aiWorking ?? "");
+  const r = await requestAiDish(likeId);
+  aiBusy = false;
+  if ("error" in r) return a.toast((r.error === "quota_exceeded" ? device().aiQuota : r.error === "not_configured" ? device().aiOff : device().aiError) ?? "");
+  aiDishes.set(r.dish.id, r.dish);
+  (a.st as { rr?: unknown }).rr = { id: r.dish.id, s: 1 };
+  a.go("rrec");
+}
+
+function aiRecipe(id: string, servings: number) {
+  const d = aiDishes.get(id);
+  if (!d) return null;
+  const s = servings > 0 ? servings : 1;
+  const lang = document.documentElement.lang === "en" ? "en" : "vi";
+  return {
+    id, ai: true, reviewed: false, servings: s, minutes: d.minutes,
+    title: esc(lang === "en" ? d.title.en : d.title.vi),
+    kcal: d.kcal, protein: d.protein, carbs: d.carbs, fat: d.fat,
+    lines: d.lines.map((l) => ({ vi: esc(l.vi), en: esc(l.en), grams: Math.round(l.grams * s) })),
+    steps: d.steps.map((x) => ({ text: esc(x.text), ...(x.minutes ? { minutes: x.minutes } : {}) })),
+  };
+}
 
 // ---------- week seed (not personal: a random number per week) ----------
 const WEEK_KEY = "hara-week";
@@ -105,6 +153,9 @@ function askConsent(then: () => Promise<void>) {
   },
   reseed: (n: number) => keepSeed(n),
   ate: (day: RealDay | undefined, eaten: string[]) => void keepMeals(day, eaten),
+  aiDish: (likeId: string) => void askAiDish(likeId),
+  aiRecipe,
+  aiIngredientsEn: (id: string) => aiDishes.get(id)?.lines.map((l) => l.en) ?? null,
   targets: (p: ScreenProfile, _w: number, blocked: boolean) => screenTargets(p, weightKg, blocked),
   count: () => history.filter((w) => w.day > localDay(new Date(Date.now() - 28 * 86_400_000))).length,
   weights: () => (history.length >= 2 ? dailySeries(history, today()) : undefined),
@@ -128,6 +179,7 @@ void (async () => {
   if (!m) return;
   account = true;
   consent = m.healthConsent;
+  aiConsent = m.aiConsent;
   const [saved, list, meals] = await Promise.all([
     loadProfile(),
     consent ? loadWeighIns(localDay(new Date(Date.now() - 89 * 86_400_000)), today()) : Promise.resolve(null),
