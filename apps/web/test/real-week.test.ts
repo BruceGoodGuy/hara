@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { conditionsFromMed, dishIngredientsEn, eatenTotals, headline, realRecipe, realWeek, weekShopping } from "../src/app/real-week";
+import { conditionsFromMed, dishIngredientsEn, eatenMeals, eatenTotals, headline, stillEaten, realRecipe, realWeek, weekShopping } from "../src/app/real-week";
 
 describe("app real week", () => {
   it("builds seven days from the library and the same seed gives the same week", () => {
@@ -51,6 +51,20 @@ describe("app real week", () => {
     expect(shop.length).toBeGreaterThan(5);
     expect(shop.every((l) => l.grams > 0 && l.vi && l.en)).toBe(true);
     for (let i = 1; i < shop.length; i++) expect(shop[i - 1]!.grams).toBeGreaterThanOrEqual(shop[i]!.grams);
+  });
+
+  it("saves eaten meals with their dishes and restores only those still on the menu", () => {
+    const w = realWeek(2080, 128, 5)!;
+    const day = w.days[2]!;
+    const saved = eatenMeals(day, ["lunch", "dinner"]);
+    expect(saved.map((m) => m.meal)).toEqual(["lunch", "dinner"]);
+    expect(saved[0]!.kcal).toBe(eatenTotals(day, ["lunch"]).k);
+    expect(saved[0]!.dishIds.length).toBeGreaterThan(0);
+    expect(stillEaten(day, saved)).toEqual(["lunch", "dinner"]);
+    const other = realWeek(2080, 128, 6)!.days[2]!;
+    const kept = stillEaten(other, saved);
+    for (const m of kept) expect(other.meals.find((x) => x.meal === m)!.items.map((i) => i.id)).toEqual(saved.find((s) => s.meal === m)!.dishIds);
+    expect(eatenMeals(undefined, ["lunch"])).toEqual([]);
   });
 
   it("totals only the meals marked eaten", () => {

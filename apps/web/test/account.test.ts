@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeTargets } from "@hara/core";
-import { activityOf, dailySeries, fromApi, loadProfile, localDay, logout, me, saveProfile, saveWeighIn, screenTargets, signedIn, toApi, withdrawAndDelete, type ScreenProfile } from "../src/app/account";
+import { activityOf, dailySeries, fromApi, loadProfile, localDay, logout, me, saveMeals, saveProfile, saveWeighIn, screenTargets, signedIn, toApi, withdrawAndDelete, type ScreenProfile } from "../src/app/account";
 
 const base: ScreenProfile = { age: 28, sex: "f", h: 160, w: 64, job: 0, train: 1, goal: "lose", lvl: 0, budget: 350000, avoid: ["ngò"], once: true };
 
@@ -113,6 +113,13 @@ describe("weigh-ins", () => {
     expect(r.calls).toEqual(['PUT /api/v1/me/weigh-ins/2026-12-13 {"kg":69.4}']);
   });
 
+  it("sends the meals eaten for the day", async () => {
+    const r = recorder(() => new Response(null, { status: 204 }));
+    const meals = [{ meal: "lunch", dishIds: ["pho_bo"], kcal: 520, protein: 32, carbs: 70, fiber: 4 }];
+    expect(await saveMeals("2026-12-13", meals, r.f)).toBe(true);
+    expect(r.calls).toEqual([`PUT /api/v1/me/meals/2026-12-13 ${JSON.stringify({ meals })}`]);
+  });
+
   it("reads the health consent from the account", async () => {
     const on = recorder(() => new Response(JSON.stringify({ consents: [{ purpose: "health_data" }] }), { status: 200 }));
     expect(await me(on.f)).toEqual({ healthConsent: true });
@@ -121,7 +128,7 @@ describe("weigh-ins", () => {
     expect(await me(recorder(() => new Response(null, { status: 401 })).f)).toBeNull();
   });
 
-  it("withdrawing deletes every saved weight first, then revokes consent", async () => {
+  it("withdrawing deletes every saved weight and meal first, then revokes consent", async () => {
     const r = recorder((url, init) =>
       init?.method === "DELETE" ? new Response(null, { status: 204 })
         : init?.method === "PUT" ? new Response("{}", { status: 200 })
@@ -131,6 +138,7 @@ describe("weigh-ins", () => {
       "GET /api/v1/me/weigh-ins?from=2025-12-12&to=2026-12-13",
       "DELETE /api/v1/me/weigh-ins/2026-12-12",
       "DELETE /api/v1/me/weigh-ins/2026-12-13",
+      "DELETE /api/v1/me/meals",
       'PUT /api/v1/consents/health_data {"granted":false}',
     ]);
   });

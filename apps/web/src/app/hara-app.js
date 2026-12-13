@@ -255,7 +255,7 @@ const todayI=()=>(new Date().getDay()+6)%7;
 const dm=d=>`${d.getDate()}/${d.getMonth()+1}`;
 const rwRange=()=>L(`${dm(rwDate(0))} đến ${dm(rwDate(6))}`,`${dm(rwDate(0))} to ${dm(rwDate(6))}`);
 const RW={seed:0,key:'',w:null};
-const rw=()=>{if(!RW.seed)RW.seed=rSeed();const t=tg(),c=st.med.s==='some'?conditionsFromMed(st.med.c):[],key=[t.k,t.p,c.join(),RW.seed].join('|');if(RW.key!==key){RW.key=key;RW.w=realWeek(t.k,t.p,RW.seed,c);st.rck={}}return RW.w};
+const rw=()=>{if(!RW.seed)RW.seed=H().seed?.()||rSeed();const t=tg(),c=st.med.s==='some'?conditionsFromMed(st.med.c):[],key=[t.k,t.p,c.join(),RW.seed].join('|');if(RW.key!==key){RW.key=key;RW.w=realWeek(t.k,t.p,RW.seed,c);st.rck={}}return RW.w};
 const rQty=n=>String(Math.round(n*100)/100).replace('.',L(',','.'));
 const gTxt=g=>g>=1000?`${dec(g/1000)} kg`:`${fmt(g)} g`;
 const rSel='background:var(--cos);border-radius:16px;padding-left:8px;padding-right:8px;border-bottom-color:transparent';
@@ -280,7 +280,7 @@ const VDAY=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Th�
 const todayLbl=()=>{const d=new Date();return L(`${VDAY[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}`,d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))};
 const todayMenu=()=>{const W=rw(),D=W&&W.days[todayI()];if(!D)return '';return `<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="h2">${L('Thực đơn hôm nay','Today’s menu')}</h2><button class="what" data-go="week">${L('Cả tuần','Whole week')}</button></div>
  ${D.meals.map(m=>{const on=(st.ate||[]).includes(m.meal);return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="sm c3 b">${A(MEALN[m.meal])}</span><button class="btn ${on?'bco':'bsec'} sm" data-a="ate:${m.meal}" aria-pressed="${on}" style="min-height:36px">${on?ic('check','s')+L('Đã ăn','Eaten'):L('Đánh dấu đã ăn','Mark eaten')}</button></div>${m.items.map(rItem).join('')}`}).join('')}
- <p class="sm c2" style="margin-top:8px">${L('Cả ngày','Whole day')}: <b>${fmt(D.kcal)} kcal</b>, <b>${Math.round(D.protein)} g</b> ${L('đạm','protein')}. ${L('Bữa đã đánh dấu được cộng vào số đã ăn ở trên, chỉ giữ trong lúc trang đang mở.','Meals you mark are added to what you’ve eaten above, and kept only while this page is open.')}</p></div>`};
+ <p class="sm c2" style="margin-top:8px">${L('Cả ngày','Whole day')}: <b>${fmt(D.kcal)} kcal</b>, <b>${Math.round(D.protein)} g</b> ${L('đạm','protein')}. ${H().mealsKept?.()?L('Bữa đã đánh dấu được cộng vào số đã ăn ở trên và lưu vào tài khoản của bạn.','Meals you mark are added to what you’ve eaten above and saved to your account.'):L('Bữa đã đánh dấu được cộng vào số đã ăn ở trên, chỉ giữ trong lúc trang đang mở.','Meals you mark are added to what you’ve eaten above, and kept only while this page is open.')}</p></div>`};
 S.rrec=()=>{const r=st.rr||{},R=realRecipe(r.id,r.s);if(!R)return S.week();return `
 <div class="rh">${plateSvg(R.id)}<button class="ib glass" style="left:14px" data-go="${st.rfrom||'week'}" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button></div>
 <div class="pad" style="padding-top:18px">
@@ -858,7 +858,7 @@ const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  case 'notes':break;case 'close':st.sheet=null;renderSheet();break;
  case 'regen':st.sheet=qLeft('rg')?'regen':'regen0';renderSheet();break;
  case 'keepfav':st.keepFav=!st.keepFav;renderSheet();break;
- case 'regenok':qU().rg++;RW.seed=rSeed();st.sheet=null;render();toast(L(`Đã lập lại thực đơn tuần. Còn ${qLeft('rg')} lượt`,`Rebuilt this week’s menu. ${qLeft('rg')} left`));break;
+ case 'regenok':qU().rg++;RW.seed=rSeed();H().reseed?.(RW.seed);st.sheet=null;render();toast(L(`Đã lập lại thực đơn tuần. Còn ${qLeft('rg')} lượt`,`Rebuilt this week’s menu. ${qLeft('rg')} left`));break;
  case 'rday':st.rday=+v;render();break;
  case 'rrec':{const j=v.lastIndexOf(':');st.rr={id:v.slice(0,j),s:+v.slice(j+1)||1};st.rfrom=st.scr==='today'?'today':'week';go('rrec');break}
  case 'rserv':if(st.rr)st.rr.s=Math.min(12,Math.max(0.25,Math.round((st.rr.s+ +v)*4)/4));render();break;
@@ -870,7 +870,7 @@ const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  case 'rtimer':{const R=realRecipe(st.rr.id,st.rr.s),i=st.rcs||0,m=R&&R.steps[i]&&R.steps[i].minutes;if(!m)break;const T=st.rct;if(T&&T.i===i&&T.run){rStopT();render();break}
   if(!T||T.i!==i){rStopT();st.rct={i,left:m*60,run:false}}st.rct.run=true;render();
   rTimer=setInterval(()=>{const T=st.rct;if(!T){rStopT();return}T.left--;document.querySelectorAll('.rtv').forEach(e=>e.textContent=fmtT(Math.max(0,T.left)));if(T.left<=0){rStopT();st.rct=null;render();toast(L('Hết giờ','Time’s up'))}},1000);break}
- case 'ate':{const a=st.ate=st.ate||[],j=a.indexOf(v);if(j<0)a.push(v);else a.splice(j,1);render();break}
+ case 'ate':{const a=st.ate=st.ate||[],j=a.indexOf(v);if(j<0)a.push(v);else a.splice(j,1);const W=rw();H().ate?.(W&&W.days[todayI()],a);render();break}
  case 'rck':st.rck=st.rck||{};st.rck[v]=!st.rck[v];render();break;
  case 'regenout':qU().rg=qMax('rg');go('week');st.sheet='regen0';renderSheet();break;
  case 'subscribe':st.sub='paid';go('me');toast(L('Bản mẫu: đã chuyển sang gói tháng, không thu tiền thật','Prototype: switched to the monthly plan, no real charge'));break;
@@ -1000,6 +1000,6 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!R0
 const mqW=matchMedia('(min-width:980px)');const devSet=()=>{st.dev=mqW.matches?'web':'phone';R0.dataset.dev=st.dev};devSet();mqW.addEventListener('change',()=>{devSet();render()});
 const fromHash=()=>{const h=location.hash.slice(1);if(h==='ob'){st.ob=0;st.from='';st.health=''}if(h&&S[h]&&h!==st.scr){st.scr=h;st.sheet=null;render();return true}return false};
 addEventListener('hashchange',fromHash);
-globalThis.haraApp={st,render,go,toast,act};
+globalThis.haraApp={st,render,go,toast,act,today:()=>{const W=rw();return W&&W.days[todayI()]}};
 if(!fromHash())render();
 }

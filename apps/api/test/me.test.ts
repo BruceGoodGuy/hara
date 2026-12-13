@@ -123,6 +123,44 @@ describe("/v1/me", () => {
     expect((await call(s, "GET", "/me/weigh-ins?from=2024-01-01&to=2026-01-01")).status).toBe(422);
   });
 
+  it("saves meals eaten only after health consent, encrypted, and deletes them without consent", async () => {
+    const s = await signIn();
+    const day = { meals: [{ meal: "lunch", dishIds: ["pho_bo"], kcal: 520, protein: 32, carbs: 70, fiber: 4 }] };
+    expect((await call(s, "PUT", "/me/meals/2026-12-10", day)).status).toBe(403);
+    await grantHealth(s);
+    expect((await call(s, "PUT", "/me/meals/2026-12-10", day)).status).toBe(204);
+    expect((await call(s, "PUT", "/me/meals/2026-12-11", { meals: [] })).status).toBe(204);
+    const stored = raw("HEALTH_DB").prepare("SELECT value_enc FROM meal_days").all() as { value_enc: string }[];
+    expect(stored).toHaveLength(1);
+    expect(stored[0]!.value_enc).toMatch(/^f1\./);
+    expect(stored[0]!.value_enc).not.toContain("pho_bo");
+    const list = (await (await call(s, "GET", "/me/meals?from=2026-12-01&to=2026-12-31")).json()) as { days: unknown };
+    expect(list.days).toEqual([{ day: "2026-12-10", ...day }]);
+    await call(s, "PUT", "/me/meals/2026-12-10", { meals: [] });
+    expect(raw("HEALTH_DB").prepare("SELECT COUNT(*) AS n FROM meal_days").get()).toEqual({ n: 0 });
+    await call(s, "PUT", "/me/meals/2026-12-10", day);
+    await grantHealth(s, false);
+    expect((await call(s, "GET", "/me/meals?from=2026-12-01&to=2026-12-31")).status).toBe(403);
+    expect((await call(s, "DELETE", "/me/meals")).status).toBe(204);
+    expect(raw("HEALTH_DB").prepare("SELECT COUNT(*) AS n FROM meal_days").get()).toEqual({ n: 0 });
+  });
+
+  it("validates meals and keeps them per user", async () => {
+    const a = await signIn("a@example.com");
+    const b = await signIn("b@example.com");
+    await grantHealth(a);
+    await grantHealth(b);
+    const m = { meal: "dinner", dishIds: ["ca_kho"], kcal: 400, protein: 30, carbs: 40, fiber: 3 };
+    expect((await call(a, "PUT", "/me/meals/2026-12-10", { meals: [m, m] })).status).toBe(422);
+    expect((await call(a, "PUT", "/me/meals/2026-12-10", { meals: [{ ...m, meal: "brunch" }] })).status).toBe(422);
+    expect((await call(a, "PUT", "/me/meals/2026-12-10", { meals: [{ ...m, kcal: -1 }] })).status).toBe(422);
+    expect((await call(a, "PUT", "/me/meals/2026-12-10", { meals: [{ ...m, dishIds: ["<x>"] }] })).status).toBe(422);
+    expect((await call(a, "GET", "/me/meals?from=2026-12-31&to=2026-12-01")).status).toBe(422);
+    expect((await call(a, "PUT", "/me/meals/2026-12-10", { meals: [m] })).status).toBe(204);
+    const other = (await (await call(b, "GET", "/me/meals?from=2026-12-01&to=2026-12-31")).json()) as { days: unknown[] };
+    expect(other.days).toEqual([]);
+  });
+
   it("fails closed when health storage is not configured", async () => {
     const s = await signIn();
     await grantHealth(s);
