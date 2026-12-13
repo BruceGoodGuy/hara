@@ -1,0 +1,19 @@
+{
+  "name": "@hara/library",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./seed": "./src/seed.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "import:usda": "node scripts/import-usda.ts"
+  },
+  "dependencies": {
+    "@hara/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@hara/db": "workspace:*",
+    "@types/node": "^22.20.7"
+  }
+}
