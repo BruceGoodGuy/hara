@@ -4,7 +4,7 @@
 // Account calls live in account.ts and reach this file only through globalThis.haraHooks (bridge.ts).
 // Saved in localStorage: language, theme, cooking view, taste and favourite dishes only (no health data).
 // The Week tab, its recipes and its shopping list use real data: the @hara/core planner and the dish library (real-week.ts).
-import { realWeek, headline, realRecipe, dishIngredientsEn, weekShopping, conditionsFromMed } from "./real-week";
+import { realWeek, headline, realRecipe, dishIngredientsEn, weekShopping, conditionsFromMed, eatenTotals } from "./real-week";
 {
 const R0=document.documentElement,$=s=>document.querySelector(s),H=()=>globalThis.haraHooks||{};
 const st={lang:'vi',med:{s:'',c:[],tips:false,ack:false,ins:''},ciok:false,ftopic:'all',show:'left',checked:false,w:74.3,sleep:'low',lunch:false,pick:0,rec:'ga',boxes:2,step:0,tLeft:0,tTotal:0,tRun:false,tStep:-1,plan:'month',sub:'trial',useT:{rg:1,nd:1,ph:0},useP:{rg:1,nd:7,ph:1},keepFav:true,day:15,sheet:null,scr:'today',view:'steps',taste:{salt:1,spice:1},fav:['ga','ca'],done:[],rate:{salt:1,spice:1},ob:0,fresh:false,newb:false,acct:false,from:'',log:[],term:null,q:'',email:'',health:'',hkSel:{steps:true,work:true,sleep:true,weight:true,hr:false},dev:'phone',inst:false,notif:false,ntime:'6:30',prof:{age:28,sex:'f',h:160,w:64,job:0,train:1,sports:['walk'],sleepH:1,goal:'lose',lvl:0,time:30,once:true,tools:['rice','pot'],budget:350000,avoid:[],goalW:58}};
@@ -142,7 +142,8 @@ const REC={
 const PICKS=['ga','dauhu','ca','bo','sa'];
 const WEEK=[[['T2','Mon'],14,'sa',1990],[['T3','Tue'],15,'ga',2060],[['T4','Wed'],16,'loc',2010],[['T5','Thu'],17,'ro',2040],[['T6','Fri'],18,'dauhu',1980],[['T7','Sat'],19,null,2300],[['CN','Sun'],20,'gata',2050]];
 
-const tot=()=>{const t=st.fresh?{k:0,p:0,c:0,f:0}:{...B};if(st.fresh)for(const x of st.log){t.k+=x[2];t.p+=x[3];t.c+=x[4];t.f+=x[5]}if(st.lunch){const q=pf();t.k+=Math.round(610*q);t.p+=Math.round(48*q);t.c+=Math.round(62*q);t.f+=Math.round(7*q)}return t};
+/* eaten today = planned meals ticked as eaten plus quick logs; kept in memory only, never saved or sent */
+const tot=()=>{const W=rw(),t=eatenTotals(W&&W.days[todayI()],st.ate||[]);for(const x of st.log){t.k+=x[2];t.p+=x[3];t.c+=x[4];t.f+=x[5]}return t};
 const tabs=on=>`<nav class="tabs" aria-label="${L('Điều hướng','Navigation')}"><span class="brand">Hara</span>${[['today','sun',L('Hôm nay','Today')],['week','cal',L('Tuần','Week')],['+'],['book','pot',L('Bếp','Kitchen')],['me','user',L('Tôi','Me')]].map(t=>t[0]==='+'?`<button class="add" data-a="quick" aria-label="${L('Ghi bữa ăn','Log a meal')}">${ic('plus')}<span class="addl">${L('Ghi bữa ăn','Log a meal')}</span></button>`:`<button class="tab ${on===t[0]?'on':''}" data-go="${t[0]}" ${on===t[0]?'aria-current="page"':''}>${ic(t[1])}${t[2]}</button>`).join('')}</nav>`;
 
 /* screens */
@@ -150,7 +151,7 @@ const S={};
 S.today=()=>{const t=tot(),T=tg(),left=st.show==='left',id=st.fresh&&!st.drew?'ga':PICKS[st.pick],r=REC[id],F=st.fresh;
  const cell=(k,name,cls,big)=>{const eaten=t[k],tg=T[k],rem=Math.max(0,tg-eaten),pct=Math.min(100,eaten/tg*100);return `<button class="cell ${big?'big1':''}" data-a="${F?'term:'+k:'show'}" aria-label="${name}"><span class="fill ${cls}" style="height:${pct.toFixed(0)}%"></span><span class="nm">${name}</span><span><span class="q">${left?rem:eaten}<span style="font-size:.5em"> g</span></span><br><span class="of">${F?hand(k,left?rem:eaten):`${left?L('còn','left'):L('đã ăn','eaten')}, ${L('mục tiêu','target')} ${tg} g`}</span></span></button>`};
  return `<div class="has-tabs">
-<div class="hdr"><div><div class="sm c3">${L('Thứ Ba, 15 tháng 12','Tuesday, December 15')}</div><div class="h3">${F?L('Chào Lan','Morning, Lan'):L('Chào Minh','Morning, Minh')}</div></div><button class="av" data-go="me" aria-label="${L('Tài khoản','Account')}">${F?'L':'M'}</button></div>
+<div class="hdr"><div><div class="sm c3">${todayLbl()}</div><div class="h3">${F?L('Chào Lan','Morning, Lan'):L('Chào Minh','Morning, Minh')}</div></div><button class="av" data-go="me" aria-label="${L('Tài khoản','Account')}">${F?'L':'M'}</button></div>
 <div class="pad">
  <div class="tgrid"><div>
  ${F?day1():''}
@@ -158,6 +159,7 @@ S.today=()=>{const t=tot(),T=tg(),left=st.show==='left',id=st.fresh&&!st.drew?'g
  ${!st.checked&&!F?`<button class="banner" data-a="checkin">${ic('scale')}<span class="g"><span class="b">${L('Cân sáng nay','Weigh in')}</span><span class="sm c2" style="display:block">${L('Mất 10 giây, giúp chỉnh mục tiêu đúng hơn.','Takes 10 seconds and keeps your target accurate.')}</span></span>${ic('chevR','s c3')}</button>`:''}
  ${encToday()}
  ${wRow()}
+ ${todayMenu()}
  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px">
   <div><div class="big n">${fmt(Math.abs(T.k-t.k))}</div><div class="c2" style="margin-top:6px">${T.k-t.k>=0?(F?L('kcal còn ăn được hôm nay','kcal you can still eat today'):L('kcal còn lại hôm nay','kcal left today')):L('kcal vượt hôm nay','kcal over today')}</div>${F?`<button class="what" data-a="term:kcal">${L('kcal là gì?','What’s a kcal?')}</button>`:''}</div>
   <div class="seg" role="group" aria-label="${L('Cách hiện số','Show')}"><button class="${left?'on':''}" data-a="show:left">${L('Còn lại','Left')}</button><button class="${left?'':'on'}" data-a="show:eaten">${L('Đã ăn','Eaten')}</button></div>
@@ -168,23 +170,21 @@ S.today=()=>{const t=tot(),T=tg(),left=st.show==='left',id=st.fresh&&!st.drew?'g
  <div style="margin-top:6px">${factCard(todayFact(),1)}</div>
  </div><div>
  ${st.lunch&&!st.shared?`<button class="banner" data-a="sharego:ga" style="margin-top:22px">${ic('camera')}<span class="g"><span class="b">${L('Khoe món vừa nấu','Show off what you cooked')}</span><span class="sm c2" style="display:block">${L('Chụp ảnh thật, thêm số liệu, chia sẻ lên mạng xã hội.','Snap a photo, add your numbers and share it.')}</span></span>${ic('chevR','s c3')}</button>`:''}
- ${st.lunch?'':`<h2 class="h2" style="margin:22px 0 12px">${F?L('Món đầu tiên cho bạn','Your first dish'):L('Bữa trưa','Lunch')}</h2>
+ ${st.lunch||rw()?'':`<h2 class="h2" style="margin:22px 0 12px">${F?L('Món đầu tiên cho bạn','Your first dish'):L('Bữa trưa','Lunch')}</h2>
  <div class="hero"><button data-a="recipe:${id}" style="display:block;width:100%" aria-label="${A(r.n)}">${plateSvg(id)}</button>
   <div style="padding:16px 16px 6px"><div class="h2">${A(r.n)}</div>${medTagHTML(id)}${st.fav.includes(id)?`<div class="sm cp b" style="margin-top:2px">${L('Món bạn thích','One of your favourites')}</div>`:''}<p class="sm c2" style="margin-top:4px">${F&&id==='ga'?L('Dễ nhất để bắt đầu: chỉ cần nồi cơm điện và một cái nồi, không chiên xào. Nấu trưa, chia sẵn hộp tối.','The easiest start: just a rice cooker and a pot, no frying. Cook lunch, pack dinner.'):A(r.why)}</p></div>
   <div class="facts" style="margin:10px 0 0"><div><div class="n">${F&&st.newb?Math.round(r.min*1.3/5)*5:r.min}</div><div class="sm">${F&&st.newb?L('phút, lần đầu','min, first time'):L('phút','min')}</div></div><div><div class="n">${rk(r)}</div><div class="sm">${L('kcal mỗi hộp','kcal a box')}</div></div><div><div class="n cp">${rpv(r)} g</div><div class="sm">${L('đạm mỗi hộp','protein a box')}</div></div></div>
   <div style="display:flex;gap:8px;padding:12px"><button class="btn bsec sm" data-a="draw" style="flex:1">${ic('shuffle','s')}${L('Món khác','Another')}</button><button class="btn bco sm" data-a="recipe:${id}" style="flex:1.4">${F&&st.newb?L('Nấu cùng mình','Cook it with me'):L('Xem cách nấu','See recipe')}</button></div>
  </div>`}
- <h2 class="h2" style="margin:26px 0 6px">${L('Hôm nay','Today')}</h2>
- <div class="rows">
-  ${F?freshRows():[['7:10',L('Yến mạch sữa chua chuối','Oats, yogurt and banana'),420,1],['9:40',L('Bánh mì ốp la','Fried egg banh mi'),300,1],['10:30',L('Sữa chua Hy Lạp và whey','Greek yogurt and whey'),230,1],['12:00',st.lunch?L('Cơm gà luộc, canh cải','Poached chicken and rice'):L('Bữa trưa, chưa ăn','Lunch, not yet'),610,st.lunch],['19:00',L('Hộp tối từ bữa trưa','Dinner box from lunch'),520,0]].map(m=>`<div class="r"><span class="time">${m[0]}</span><span class="g ${m[3]?'':'c2'}">${m[1]}</span><span class="sm c3 n" style="font-size:17px">${m[2]}</span><span class="dot ${m[3]?'ok':''}">${m[3]?ic('check'):''}</span></div>`).join('')}
- </div>
+ ${st.log.length?`<h2 class="h2" style="margin:26px 0 6px">${L('Ghi thêm hôm nay','Also logged today')}</h2>
+ <div class="rows">${freshRows()}</div>`:''}
  ${st.fav.includes('ca')&&!st.remind&&!F?`<div class="remind"><span class="thumb">${plateSvg('ca',0,0,'')}</span><span class="g"><span class="b" style="display:block">${L('Lâu rồi chưa nấu cá basa kho tiêu','Haven\u2019t made peppered basa in a while')}</span><span class="sm c3">${L('Món bạn thích, lần cuối 3 tuần trước','A favourite, last made 3 weeks ago')}</span></span><button class="btn bsec sm" data-a="remindadd">${L('Thêm tuần này','Add this week')}</button></div>`:''}
  <button class="r" data-go="week" style="justify-content:space-between"><span><span class="b">${L('Tuần này','This week')}</span><span class="sm c3" style="display:block">${todayShop()}</span></span>${ic('chevR','s c3')}</button>
 </div></div></div></div>${tabs('today')}`};
 const budget=()=>st.fresh?st.prof.budget:450000;
 const day1=()=>{const items=[['checkin',st.checked,L('Cân sáng nay','Weigh in this morning'),L('10 giây. Từ mai app vẽ xu hướng cho bạn.','10 seconds. From tomorrow you’ll see a trend.')],['recipe:ga',st.lunch,L('Nấu món đầu tiên','Cook your first dish'),L('Cơm gà luộc, có mẹo từng bước.','Poached chicken and rice, with tips at every step.')],['quick',st.log.length>0,L('Ghi một món vừa ăn','Log something you ate'),L('Chọn món gần giống là đủ, không cần chính xác.','Pick the closest match; it needn’t be exact.')]],n=items.filter(x=>x[1]).length;
  return `<div class="day1"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 4px"><span class="h3">${n===3?L('Xong ngày đầu tiên','First day done'):L('Hôm nay chỉ cần 3 việc','Just 3 things today')}</span><span class="sm c3">${n}/3</span></div>${n===3?`<p class="sm c2" style="padding:0 0 12px">${L('Từ mai, mỗi sáng bạn chỉ cần cân và nấu theo gợi ý.','From tomorrow, just weigh in each morning and cook what’s suggested.')}</p>`:items.map((x,i)=>`<button class="li" data-a="${x[0]}" ${x[1]?'aria-disabled="true"':''}><span class="chk ${x[1]?'ok':''}">${x[1]?ic('check'):i+1}</span><span class="g"><span class="b" style="display:block;${x[1]?'text-decoration:line-through;color:var(--ink3)':''}">${x[2]}</span>${x[1]?'':`<span class="sm c3">${x[3]}</span>`}</span>${x[1]?'':ic('chevR','s c3')}</button>`).join('')}</div>`};
-const freshRows=()=>{const rows=st.log.map((x,i)=>[['7:30','10:00','15:30','17:00','20:30','21:00'][i]||'',A(x[0]),x[2],1]);if(st.lunch)rows.push(['12:00',A(REC.ga.n),rk(REC.ga),1],['19:00',L('Hộp tối từ bữa trưa','Dinner box from lunch'),rk(REC.ga),0]);
+const freshRows=()=>{const rows=st.log.map((x,i)=>[['7:30','10:00','15:30','17:00','20:30','21:00'][i]||'',A(x[0]),x[2],1]);
  return rows.length?rows.map(m=>`<div class="r"><span class="time">${m[0]}</span><span class="g ${m[3]?'':'c2'}">${m[1]}</span><span class="sm c3 n" style="font-size:17px">${m[2]}</span><span class="dot ${m[3]?'ok':''}">${m[3]?ic('check'):''}</span></div>`).join(''):`<div class="r" style="align-items:flex-start"><span class="g c2 sm">${L('Chưa ghi gì. Bấm nút cộng ở giữa thanh dưới để ghi món vừa ăn, chọn món gần giống là được.','Nothing logged yet. Tap the plus in the middle of the bar below and pick the closest match.')}</span></div>`};
 const TM={salt:[.5,1,1.5],spice:[0,1,2]};
 const qty=(g)=>g[1]*st.boxes*pf()*(g[3]?TM[g[3]][st.taste[g[3]]]:1);
@@ -276,8 +276,13 @@ S.week=()=>{const W=rw(),t=tg(),di=st.rday??todayI(),D=W&&W.days[di];return `<di
 </div>
 <div class="stick"><button class="btn binv full" data-go="rshop">${ic('cart','s')}${L('Danh sách đi chợ cả tuần','Shopping list for the week')}</button></div>
 </div>${tabs('week')}`};
+const VDAY=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const todayLbl=()=>{const d=new Date();return L(`${VDAY[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}`,d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))};
+const todayMenu=()=>{const W=rw(),D=W&&W.days[todayI()];if(!D)return '';return `<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="h2">${L('Thực đơn hôm nay','Today’s menu')}</h2><button class="what" data-go="week">${L('Cả tuần','Whole week')}</button></div>
+ ${D.meals.map(m=>{const on=(st.ate||[]).includes(m.meal);return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="sm c3 b">${A(MEALN[m.meal])}</span><button class="btn ${on?'bco':'bsec'} sm" data-a="ate:${m.meal}" aria-pressed="${on}" style="min-height:36px">${on?ic('check','s')+L('Đã ăn','Eaten'):L('Đánh dấu đã ăn','Mark eaten')}</button></div>${m.items.map(rItem).join('')}`}).join('')}
+ <p class="sm c2" style="margin-top:8px">${L('Cả ngày','Whole day')}: <b>${fmt(D.kcal)} kcal</b>, <b>${Math.round(D.protein)} g</b> ${L('đạm','protein')}. ${L('Bữa đã đánh dấu được cộng vào số đã ăn ở trên, chỉ giữ trong lúc trang đang mở.','Meals you mark are added to what you’ve eaten above, and kept only while this page is open.')}</p></div>`};
 S.rrec=()=>{const r=st.rr||{},R=realRecipe(r.id,r.s);if(!R)return S.week();return `
-<div class="rh">${plateSvg(R.id)}<button class="ib glass" style="left:14px" data-go="week" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button></div>
+<div class="rh">${plateSvg(R.id)}<button class="ib glass" style="left:14px" data-go="${st.rfrom||'week'}" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button></div>
 <div class="pad" style="padding-top:18px">
  <h1 class="h1">${R.title}</h1>
  ${R.reviewed?'':`<p class="sm c3" style="margin-top:6px">${AI()} ${L('Công thức do AI soạn, chưa được duyệt.','Recipe drafted by AI, not reviewed yet.')}</p>`}
@@ -286,8 +291,23 @@ S.rrec=()=>{const r=st.rr||{},R=realRecipe(r.id,r.s);if(!R)return S.week();retur
  <h2 class="h2" style="margin-top:18px">${L('Nguyên liệu','Ingredients')}</h2>
  <div class="rows" style="margin-top:10px">${R.lines.map(g=>`<div class="r" style="min-height:48px">${ingIc(g.en)}<span class="g">${L(g.vi,g.en)}</span><span class="b">${gTxt(g.grams)}</span></div>`).join('')}</div>
  <h2 class="h2" style="margin-top:26px">${L('Cách làm','Method')}</h2>
- <p class="c2" style="margin:6px 0 20px">${L('Kho món chưa có các bước nấu cho món này. Chế độ nấu từng bước hiện chỉ có ở món mẫu gà luộc.','The library has no cooking steps for this dish yet. Step-by-step cooking is only on the sample poached chicken for now.')}</p>
-</div>`};
+ <p class="sm c3" style="margin-top:4px">${AI()} ${L('Các bước do AI soạn, chưa được duyệt.','Steps drafted by AI, not reviewed yet.')}</p>
+ <div style="margin:4px 0 20px">${R.steps.map((x,i)=>`<div class="step2"><span class="k">${i+1}</span><p>${x.text}${x.minutes?` <span class="c3 sm" style="white-space:nowrap">${ic('timer','s')} ${x.minutes} ${L('phút','min')}</span>`:''}</p></div>`).join('')}</div>
+</div>
+${R.steps.length?`<div class="stick"><button class="btn bco full" data-a="rcookgo">${L('Bắt đầu nấu','Start cooking')}</button></div>`:''}`};
+let rTimer=null;
+const rStopT=()=>{if(rTimer)clearInterval(rTimer);rTimer=null;if(st.rct)st.rct.run=false};
+S.rcook=()=>{const r=st.rr||{},R=realRecipe(r.id,r.s);if(!R||!R.steps.length)return S.rrec();const n=R.steps.length,i=Math.min(Math.max(0,st.rcs||0),n-1),s=R.steps[i],last=i===n-1,T=st.rct,mine=T&&T.i===i;
+ return `<section class="cook" id="cook">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button class="ib" data-a="rcookexit" aria-label="${L('Thoát chế độ nấu','Exit cooking mode')}">${ic('close')}</button><span style="font-size:14px;opacity:.65">${AI()} ${L('Các bước do AI soạn','Steps drafted by AI')}</span></div>
+ <div class="bar">${R.steps.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px"><span style="font-size:14px;opacity:.65">${L(`Bước ${i+1} trên ${n}`,`Step ${i+1} of ${n}`)}</span>${T&&!mine?`<button class="tpill" data-a="rgostep:${T.i}">${ic('timer','s')}<span class="rtv">${fmtT(T.left)}</span></button>`:''}</div>
+ <p class="sm" style="opacity:.65;margin-top:6px">${R.title}</p>
+ <p class="ctext" style="margin-top:6px">${s.text}</p>
+ ${s.minutes?`<button class="tbtn ${mine&&T.run?'run':''}" data-a="rtimer">${ic(mine&&T.run?'pause':'timer')}<span style="flex:1;text-align:left"><span style="display:block;font-size:14px;opacity:.75">${mine?(T.run?L('Đang hẹn giờ','Timer running'):L('Tạm dừng','Paused')):L('Hẹn giờ','Set a timer')}</span><span class="n rtv">${fmtT(mine?T.left:s.minutes*60)}</span></span></button>`:''}
+ <div style="flex:1"></div>
+ <div class="cnav"><button class="btn ghost" data-a="rprev" ${i?'':'disabled style="opacity:.35"'}>${ic('chevL','s')}${L('Lùi','Back')}</button>${last?`<button class="btn go" data-a="rcookdone">${L('Xong','Done')}</button>`:`<button class="btn go" data-a="rnext">${L('Bước tiếp','Next step')}</button>`}</div>
+</section>`};
 S.rshop=()=>{const W=rw(),it=W?weekShopping(W):[],ck=st.rck||{};return `<div>
 <div class="hdr" style="justify-content:flex-start;gap:6px"><button class="ib" data-go="week" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button><div><h1 class="h2">${L('Đi chợ cả tuần','Shopping for the week')}</h1><div class="sm c3">${rwRange()}</div></div></div>
 <div class="pad">
@@ -837,8 +857,17 @@ const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  case 'keepfav':st.keepFav=!st.keepFav;renderSheet();break;
  case 'regenok':qU().rg++;RW.seed=rSeed();st.sheet=null;render();toast(L(`Đã lập lại thực đơn tuần. Còn ${qLeft('rg')} lượt`,`Rebuilt this week’s menu. ${qLeft('rg')} left`));break;
  case 'rday':st.rday=+v;render();break;
- case 'rrec':{const j=v.lastIndexOf(':');st.rr={id:v.slice(0,j),s:+v.slice(j+1)||1};go('rrec');break}
+ case 'rrec':{const j=v.lastIndexOf(':');st.rr={id:v.slice(0,j),s:+v.slice(j+1)||1};st.rfrom=st.scr==='today'?'today':'week';go('rrec');break}
  case 'rserv':if(st.rr)st.rr.s=Math.min(12,Math.max(0.25,Math.round((st.rr.s+ +v)*4)/4));render();break;
+ case 'rcookgo':st.rcs=0;rStopT();st.rct=null;go('rcook');break;
+ case 'rnext':case 'rprev':st.rcs=(st.rcs||0)+(k==='rnext'?1:-1);render();break;
+ case 'rgostep':st.rcs=+v;render();break;
+ case 'rcookexit':rStopT();st.rct=null;go('rrec');break;
+ case 'rcookdone':rStopT();st.rct=null;go(st.rfrom||'week');toast(L('Xong món, chúc ngon miệng','Dish done, enjoy'));break;
+ case 'rtimer':{const R=realRecipe(st.rr.id,st.rr.s),i=st.rcs||0,m=R&&R.steps[i]&&R.steps[i].minutes;if(!m)break;const T=st.rct;if(T&&T.i===i&&T.run){rStopT();render();break}
+  if(!T||T.i!==i){rStopT();st.rct={i,left:m*60,run:false}}st.rct.run=true;render();
+  rTimer=setInterval(()=>{const T=st.rct;if(!T){rStopT();return}T.left--;document.querySelectorAll('.rtv').forEach(e=>e.textContent=fmtT(Math.max(0,T.left)));if(T.left<=0){rStopT();st.rct=null;render();toast(L('Hết giờ','Time’s up'))}},1000);break}
+ case 'ate':{const a=st.ate=st.ate||[],j=a.indexOf(v);if(j<0)a.push(v);else a.splice(j,1);render();break}
  case 'rck':st.rck=st.rck||{};st.rck[v]=!st.rck[v];render();break;
  case 'regenout':qU().rg=qMax('rg');go('week');st.sheet='regen0';renderSheet();break;
  case 'subscribe':st.sub='paid';go('me');toast(L('Bản mẫu: đã chuyển sang gói tháng, không thu tiền thật','Prototype: switched to the monthly plan, no real charge'));break;
@@ -918,7 +947,7 @@ const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  case 'budget':st.prof.budget=+v;render();break;
  case 'newbcook':st.newb=true;st.step=-1;st.prep=[];st.sheet=null;go('cook');break;
  case 'newb':st.newb=!st.newb;render();toast(st.newb?L('Đã bật chế độ người mới','Beginner mode on'):L('Đã tắt chế độ người mới','Beginner mode off'));break;
- case 'log':{const f=FOODS[+v];if(!f)break;if(st.fresh)st.log.push(f);st.q='';st.sheet=null;render();toast(L('Đã ghi ','Logged ')+A(f[0]).toLowerCase());break}
+ case 'log':{const f=FOODS[+v];if(!f)break;st.log.push(f);st.q='';st.sheet=null;render();toast(L('Đã ghi ','Logged ')+A(f[0]).toLowerCase());break}
  case 'plan':st.plan=v;render();break;
  case 'trial':st.sub='trial';if(st.from==='ob'){H().profileDone?.(st.prof);st.fresh=true;st.newb=st.prof.lvl===0;st.w=st.prof.w;st.checked=false;st.lunch=false;st.log=[];st.drew=false;st.from=''}go('today');setTimeout(()=>act('checkin'),250);break;
  case 'adj':st.adj=v;render();if(v==='yes')toast(L('Đã áp dụng 1.980 kcal từ thứ Hai','1,980 kcal from Monday'));break;
