@@ -42,7 +42,7 @@ img, svg { display: block; max-width: 100%; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* layout */
-.wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.wrap { width: 100%; max-width: 1128px; margin: 0 auto; padding-inline: 24px; }
 .narrow { max-width: 560px; }
 .prose-wrap { max-width: 720px; }
 main { flex: 1; padding: 8px 0 56px; }
@@ -86,13 +86,13 @@ main { flex: 1; padding: 8px 0 56px; }
 .muted { font-size: 13px; line-height: 1.5; color: var(--ink3); }
 
 /* landing */
-.hero { display: grid; gap: 28px; padding: 28px 0 40px; align-items: center; }
+.hero { display: grid; gap: 28px; padding-block: 28px 40px; align-items: center; }
 .hero-art { border-radius: 28px; overflow: hidden; background: var(--table); aspect-ratio: 4 / 3; }
 .hero-art svg { width: 100%; height: 100%; }
 .gets { display: grid; gap: 10px; margin-top: 22px; padding: 0; list-style: none; }
 .gets li { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
 .gets svg { width: 22px; height: 22px; flex: none; color: var(--fib); margin-top: 1px; }
-.sec { padding: 40px 0; border-top: 1px solid var(--line); }
+.sec { padding-block: 40px; border-top: 1px solid var(--line); }
 .sec > .h2 { margin-bottom: 20px; }
 .steps { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; counter-reset: s; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; }
@@ -136,9 +136,10 @@ legend { font-weight: 600; font-size: 15px; margin-bottom: 6px; padding: 0; }
 
 /* calculator result */
 .result:not(:empty) { display: block; margin-top: 18px; }
-.result dl { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin: 0; padding: 4px 18px;
+.result dl { display: grid; grid-template-columns: 1fr auto; align-items: stretch; margin: 0; padding: 4px 18px;
   background: var(--surface); border: 1.5px solid var(--line2); border-radius: 20px; }
-.result dt, .result dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.result dt, .result dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; align-items: center; }
+.result dd { justify-content: flex-end; padding-left: 12px; }
 .result dt:nth-last-of-type(1), .result dd:nth-last-of-type(1) { border-bottom: 0; }
 .result dt { font-size: 15px; font-weight: 600; color: var(--ink2); }
 .result dd { font: 600 28px/1 var(--fn); text-align: right; }
@@ -156,7 +157,7 @@ legend { font-weight: 600; font-size: 15px; margin-bottom: 6px; padding: 0; }
 .prose th, .prose td { border: 1px solid var(--line2); padding: 8px 10px; text-align: left; vertical-align: top; }
 
 @media (min-width: 860px) {
-  .hero { grid-template-columns: 1.05fr 1fr; gap: 48px; padding: 56px 0 64px; }
+  .hero { grid-template-columns: 1.05fr 1fr; gap: 48px; padding-block: 56px 64px; }
   .hero-art { order: 2; }
   .steps { grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
