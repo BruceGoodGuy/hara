@@ -106,6 +106,11 @@ export async function saveProfile(p: ApiProfile, f: Fetch = fetch): Promise<bool
 
 export interface Me { healthConsent: boolean }
 
+export async function logout(f: Fetch = fetch): Promise<boolean> {
+  const r = await f("/api/v1/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => null);
+  return !!r && r.ok;
+}
+
 export async function me(f: Fetch = fetch): Promise<Me | null> {
   const r = await f("/api/v1/me", { credentials: "same-origin" }).catch(() => null);
   if (!r?.ok) return null;

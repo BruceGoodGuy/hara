@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeTargets } from "@hara/core";
-import { activityOf, dailySeries, fromApi, loadProfile, localDay, me, saveProfile, saveWeighIn, screenTargets, signedIn, toApi, withdrawAndDelete, type ScreenProfile } from "../src/app/account";
+import { activityOf, dailySeries, fromApi, loadProfile, localDay, logout, me, saveProfile, saveWeighIn, screenTargets, signedIn, toApi, withdrawAndDelete, type ScreenProfile } from "../src/app/account";
 
 const base: ScreenProfile = { age: 28, sex: "f", h: 160, w: 64, job: 0, train: 1, goal: "lose", lvl: 0, budget: 350000, avoid: ["ngò"], once: true };
 
@@ -54,6 +54,14 @@ describe("app account calls", () => {
     }) as unknown as typeof fetch;
     return { f, calls };
   };
+
+  it("signs out with a same-origin POST", async () => {
+    const ok = fake(204);
+    expect(await logout(ok.f)).toBe(true);
+    expect(ok.calls[0]?.[0]).toBe("/api/v1/auth/logout");
+    expect(ok.calls[0]?.[1]?.method).toBe("POST");
+    expect(await logout(fake(500).f)).toBe(false);
+  });
 
   it("knows whether someone is signed in", async () => {
     expect(await signedIn(fake(200, {}).f)).toBe(true);

@@ -5,7 +5,7 @@
  */
 import { weightTrend } from "@hara/core";
 import {
-  dailySeries, fromApi, loadProfile, loadWeighIns, localDay, me, saveProfile, saveWeighIn, screenTargets,
+  dailySeries, fromApi, loadProfile, loadWeighIns, localDay, logout, me, saveProfile, saveWeighIn, screenTargets,
   setHealthConsent, toApi, type ScreenProfile, type WeighIn,
 } from "./account";
 
@@ -52,6 +52,13 @@ function askConsent(kg: number) {
 
 (globalThis as { haraHooks?: unknown }).haraHooks = {
   signedIn: () => account,
+  openHealth: () => location.assign("/app/du-lieu"),
+  logout: () => {
+    void logout().then((ok) => {
+      if (ok) location.assign("/");
+      else app()?.toast(device().saveError ?? "");
+    });
+  },
   targets: (p: ScreenProfile, _w: number, blocked: boolean) => screenTargets(p, weightKg, blocked),
   count: () => history.filter((w) => w.day > localDay(new Date(Date.now() - 28 * 86_400_000))).length,
   weights: () => (history.length >= 2 ? dailySeries(history, today()) : undefined),
