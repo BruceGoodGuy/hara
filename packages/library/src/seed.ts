@@ -32,7 +32,7 @@ export function librarySeedSql(nowMs: number): string {
           "'vi'",
           q(d.title),
           d.servings,
-          "'[]'",
+          j(d.steps),
           j(d.lines.map((l) => ({ ingredient_id: l.ingredientId, grams: l.grams }))),
           j({ ...macros, fiber_g, sodium_mg }),
           j({ kind: d.kind, meals: d.meals, cook_minutes: d.cookMinutes, flags, reviewed: d.reviewed }),

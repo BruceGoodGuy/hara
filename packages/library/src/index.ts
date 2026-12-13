@@ -1,6 +1,7 @@
 import { recipeNutrition, type IngredientLine, type MenuDish, type RecipeNutrition } from "@hara/core";
 import { dishRows, type DishKind } from "./dishes";
 import { ingredients, type Ingredient } from "./ingredients";
+import { stepRows } from "./steps";
 
 export { ingredients, type Ingredient } from "./ingredients";
 export type { DishKind } from "./dishes";
@@ -17,9 +18,26 @@ export interface LibraryDish {
   servings: 1;
   lines: IngredientLine[];
   nutrition: RecipeNutrition;
+  /** Cooking steps, drafted by AI like the dish; `minutes` sets a timer for that step. */
+  steps: DishStep[];
   /** Drafted by AI; the owner flips this after checking the dish. */
   reviewed: boolean;
 }
+
+export interface DishStep {
+  text: string;
+  minutes?: number;
+}
+
+const stepsById = new Map<string, DishStep[]>(
+  stepRows.map(([id, spec]) => [
+    id,
+    spec.split(" | ").map((raw) => {
+      const m = raw.match(/^(.*?)\s*@(\d+)$/);
+      return m ? { text: m[1]!, minutes: Number(m[2]) } : { text: raw };
+    }),
+  ]),
+);
 
 const byId = new Map<string, Ingredient>(ingredients.map((i) => [i.id, i]));
 export const ingredientById = (id: string): Ingredient | undefined => byId.get(id);
@@ -48,6 +66,7 @@ export const dishes: LibraryDish[] = dishRows.map(([id, title, kind, meals, minu
     servings: 1,
     lines,
     nutrition: recipeNutrition(lines, 1, ingredientById),
+    steps: stepsById.get(id) ?? [],
     reviewed: false,
   };
 });
