@@ -1,7 +1,9 @@
 {
   // hara-api: the only Worker that owns data stores and third-party calls.
-  // No account_id or secrets here; CI injects them. Bindings are added by the PRs
-  // that need them (D1, Durable Objects, Queues) — see docs/architecture.md.
+  // Top level = local development (`wrangler dev`, local D1 files under .wrangler/).
+  // `env.production` = the owner's Cloudflare account (`pnpm deploy:api`).
+  // No account_id or secrets here; secrets are set with `wrangler secret put ... --env production`.
+  // It has no public URL (workers_dev false): browsers reach it only through hara-web's /api.
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "hara-api",
   "main": "src/index.ts",
@@ -9,8 +11,32 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   "workers_dev": false,
-  "vars": { "APP_ENV": "local", "APP_VERSION": "0.0.0", "AI_BUDGET_VND": "0" },
+  "preview_urls": false,
+  "vars": { "APP_ENV": "local", "APP_VERSION": "0.0.0", "AI_BUDGET_VND": "0", "HEALTH_KEK_VERSION": "1" },
   "durable_objects": { "bindings": [{ "name": "QUOTA", "class_name": "QuotaLedger" }] },
   // SQLite-backed classes are the only kind available on the Workers Free plan.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuotaLedger"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QuotaLedger"] }],
+  // Local-only database ids; real ids live under env.production.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "hara-core", "database_id": "local-hara-core", "migrations_dir": "../../packages/db/migrations/core" },
+    { "binding": "AUDIT_DB", "database_name": "hara-audit", "database_id": "local-hara-audit", "migrations_dir": "../../packages/db/migrations/audit" },
+    { "binding": "HEALTH_DB", "database_name": "hara-health", "database_id": "local-hara-health", "migrations_dir": "../../packages/db/migrations/health" }
+  ],
+  "env": {
+    "production": {
+      // Same Worker name as local so hara-web's service binding finds it.
+      "name": "hara-api",
+      "workers_dev": false,
+      "preview_urls": false,
+      // APP_ORIGIN and EMAIL_FROM are set per account with `wrangler secret put` (see docs/deploy.md).
+      "vars": { "APP_ENV": "production", "APP_VERSION": "0.0.0", "AI_BUDGET_VND": "0", "HEALTH_KEK_VERSION": "1" },
+      "durable_objects": { "bindings": [{ "name": "QUOTA", "class_name": "QuotaLedger" }] },
+      // Paste the ids printed by `wrangler d1 create` (docs/deploy.md, step 3).
+      "d1_databases": [
+        { "binding": "DB", "database_name": "hara-core", "database_id": "PASTE_HARA_CORE_ID", "migrations_dir": "../../packages/db/migrations/core" },
+        { "binding": "AUDIT_DB", "database_name": "hara-audit", "database_id": "PASTE_HARA_AUDIT_ID", "migrations_dir": "../../packages/db/migrations/audit" },
+        { "binding": "HEALTH_DB", "database_name": "hara-health", "database_id": "PASTE_HARA_HEALTH_ID", "migrations_dir": "../../packages/db/migrations/health" }
+      ]
+    }
+  }
 }

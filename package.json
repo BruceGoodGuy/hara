@@ -9,7 +9,13 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "build": "pnpm -r --if-present build",
-    "audit:prod": "pnpm audit --prod --audit-level=high"
+    "audit:prod": "pnpm audit --prod --audit-level=high",
+    "db:migrate:local": "pnpm --filter @hara/api exec wrangler d1 migrations apply hara-core --local && pnpm --filter @hara/api exec wrangler d1 migrations apply hara-audit --local && pnpm --filter @hara/api exec wrangler d1 migrations apply hara-health --local",
+    "db:migrate:remote": "pnpm --filter @hara/api exec wrangler d1 migrations apply hara-core --env production --remote && pnpm --filter @hara/api exec wrangler d1 migrations apply hara-audit --env production --remote && pnpm --filter @hara/api exec wrangler d1 migrations apply hara-health --env production --remote",
+    "dev:stack": "pnpm --filter @hara/web build && pnpm --filter @hara/api exec wrangler dev -c ../web/worker/wrangler.jsonc -c wrangler.jsonc",
+    "deploy:api": "pnpm --filter @hara/api exec wrangler deploy --env production",
+    "deploy:web": "pnpm --filter @hara/web build && pnpm --filter @hara/api exec wrangler deploy -c ../web/worker/wrangler.jsonc",
+    "check:deploy": "node -e \"require('fs').accessSync('apps/web/dist/index.html')\" && pnpm --filter @hara/api exec wrangler deploy -c ../web/worker/wrangler.jsonc --dry-run --outdir ../../.wrangler-check/web && pnpm --filter @hara/api exec wrangler deploy --env production --dry-run --outdir ../../.wrangler-check/api"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

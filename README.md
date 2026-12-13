@@ -16,6 +16,7 @@ shopping list from prices the person enters.
 | [docs/architecture.md](docs/architecture.md) | Technical architecture on Cloudflare: web, API, data, auth, AI quotas, caching, security, payments, cost |
 | [docs/harness.md](docs/harness.md) | How AI agents build the app: requirements → plan → approval → tests → code → review → deploy |
 | [docs/decisions/](docs/decisions/) | Architecture decision records |
+| [docs/deploy.md](docs/deploy.md) | Step-by-step deploy to Cloudflare Free (Vietnamese, for the owner) |
 | [AGENTS.md](AGENTS.md) | Short rules every coding agent follows (Claude Code reads it via CLAUDE.md) |
 
 ## Stack

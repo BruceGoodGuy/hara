@@ -1,0 +1,5 @@
+# Never publish build internals as static files.
+_worker.js
+_routes.json
+server
+.assetsignore
