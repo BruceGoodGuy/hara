@@ -283,7 +283,7 @@ const todayMenu=()=>{const W=rw(),D=W&&W.days[todayI()];if(!D)return '';return `
  ${D.meals.map(m=>`<div class="sm c3 b" style="margin-top:10px">${A(MEALN[m.meal])}</div>${m.items.map(rItem).join('')}`).join('')}
  <p class="sm c2" style="margin-top:8px">${L('Cả ngày','Whole day')}: <b>${fmt(D.kcal)} kcal</b>, <b>${Math.round(D.protein)} g</b> ${L('đạm','protein')}.</p></div>`};
 S.rrec=()=>{const r=st.rr||{},R=realRecipe(r.id,r.s);if(!R)return S.week();return `
-<div class="rh">${plateSvg(R.id)}<button class="ib glass" style="left:14px" data-go="${st.back==='today'?'today':'week'}" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button></div>
+<div class="rh">${plateSvg(R.id)}<button class="ib glass" style="left:14px" data-go="${st.rfrom||'week'}" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button></div>
 <div class="pad" style="padding-top:18px">
  <h1 class="h1">${R.title}</h1>
  ${R.reviewed?'':`<p class="sm c3" style="margin-top:6px">${AI()} ${L('Công thức do AI soạn, chưa được duyệt.','Recipe drafted by AI, not reviewed yet.')}</p>`}
@@ -292,8 +292,23 @@ S.rrec=()=>{const r=st.rr||{},R=realRecipe(r.id,r.s);if(!R)return S.week();retur
  <h2 class="h2" style="margin-top:18px">${L('Nguyên liệu','Ingredients')}</h2>
  <div class="rows" style="margin-top:10px">${R.lines.map(g=>`<div class="r" style="min-height:48px">${ingIc(g.en)}<span class="g">${L(g.vi,g.en)}</span><span class="b">${gTxt(g.grams)}</span></div>`).join('')}</div>
  <h2 class="h2" style="margin-top:26px">${L('Cách làm','Method')}</h2>
- <p class="c2" style="margin:6px 0 20px">${L('Kho món chưa có các bước nấu cho món này. Chế độ nấu từng bước hiện chỉ có ở món mẫu gà luộc.','The library has no cooking steps for this dish yet. Step-by-step cooking is only on the sample poached chicken for now.')}</p>
-</div>`};
+ <p class="sm c3" style="margin-top:4px">${AI()} ${L('Các bước do AI soạn, chưa được duyệt.','Steps drafted by AI, not reviewed yet.')}</p>
+ <div style="margin:4px 0 20px">${R.steps.map((x,i)=>`<div class="step2"><span class="k">${i+1}</span><p>${x.text}${x.minutes?` <span class="c3 sm" style="white-space:nowrap">${ic('timer','s')} ${x.minutes} ${L('phút','min')}</span>`:''}</p></div>`).join('')}</div>
+</div>
+${R.steps.length?`<div class="stick"><button class="btn bco full" data-a="rcookgo">${L('Bắt đầu nấu','Start cooking')}</button></div>`:''}`};
+let rTimer=null;
+const rStopT=()=>{if(rTimer)clearInterval(rTimer);rTimer=null;if(st.rct)st.rct.run=false};
+S.rcook=()=>{const r=st.rr||{},R=realRecipe(r.id,r.s);if(!R||!R.steps.length)return S.rrec();const n=R.steps.length,i=Math.min(Math.max(0,st.rcs||0),n-1),s=R.steps[i],last=i===n-1,T=st.rct,mine=T&&T.i===i;
+ return `<section class="cook" id="cook">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button class="ib" data-a="rcookexit" aria-label="${L('Thoát chế độ nấu','Exit cooking mode')}">${ic('close')}</button><span style="font-size:14px;opacity:.65">${AI()} ${L('Các bước do AI soạn','Steps drafted by AI')}</span></div>
+ <div class="bar">${R.steps.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px"><span style="font-size:14px;opacity:.65">${L(`Bước ${i+1} trên ${n}`,`Step ${i+1} of ${n}`)}</span>${T&&!mine?`<button class="tpill" data-a="rgostep:${T.i}">${ic('timer','s')}<span class="rtv">${fmtT(T.left)}</span></button>`:''}</div>
+ <p class="sm" style="opacity:.65;margin-top:6px">${R.title}</p>
+ <p class="ctext" style="margin-top:6px">${s.text}</p>
+ ${s.minutes?`<button class="tbtn ${mine&&T.run?'run':''}" data-a="rtimer">${ic(mine&&T.run?'pause':'timer')}<span style="flex:1;text-align:left"><span style="display:block;font-size:14px;opacity:.75">${mine?(T.run?L('Đang hẹn giờ','Timer running'):L('Tạm dừng','Paused')):L('Hẹn giờ','Set a timer')}</span><span class="n rtv">${fmtT(mine?T.left:s.minutes*60)}</span></span></button>`:''}
+ <div style="flex:1"></div>
+ <div class="cnav"><button class="btn ghost" data-a="rprev" ${i?'':'disabled style="opacity:.35"'}>${ic('chevL','s')}${L('Lùi','Back')}</button>${last?`<button class="btn go" data-a="rcookdone">${L('Xong','Done')}</button>`:`<button class="btn go" data-a="rnext">${L('Bước tiếp','Next step')}</button>`}</div>
+</section>`};
 S.rshop=()=>{const W=rw(),it=W?weekShopping(W):[],ck=st.rck||{};return `<div>
 <div class="hdr" style="justify-content:flex-start;gap:6px"><button class="ib" data-go="week" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button><div><h1 class="h2">${L('Đi chợ cả tuần','Shopping for the week')}</h1><div class="sm c3">${rwRange()}</div></div></div>
 <div class="pad">
@@ -843,8 +858,16 @@ const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  case 'keepfav':st.keepFav=!st.keepFav;renderSheet();break;
  case 'regenok':qU().rg++;RW.seed=rSeed();st.sheet=null;render();toast(L(`Đã lập lại thực đơn tuần. Còn ${qLeft('rg')} lượt`,`Rebuilt this week’s menu. ${qLeft('rg')} left`));break;
  case 'rday':st.rday=+v;render();break;
- case 'rrec':{const j=v.lastIndexOf(':');st.rr={id:v.slice(0,j),s:+v.slice(j+1)||1};go('rrec');break}
+ case 'rrec':{const j=v.lastIndexOf(':');st.rr={id:v.slice(0,j),s:+v.slice(j+1)||1};st.rfrom=st.scr==='today'?'today':'week';go('rrec');break}
  case 'rserv':if(st.rr)st.rr.s=Math.min(12,Math.max(0.25,Math.round((st.rr.s+ +v)*4)/4));render();break;
+ case 'rcookgo':st.rcs=0;rStopT();st.rct=null;go('rcook');break;
+ case 'rnext':case 'rprev':st.rcs=(st.rcs||0)+(k==='rnext'?1:-1);render();break;
+ case 'rgostep':st.rcs=+v;render();break;
+ case 'rcookexit':rStopT();st.rct=null;go('rrec');break;
+ case 'rcookdone':rStopT();st.rct=null;go(st.rfrom||'week');toast(L('Xong món, chúc ngon miệng','Dish done, enjoy'));break;
+ case 'rtimer':{const R=realRecipe(st.rr.id,st.rr.s),i=st.rcs||0,m=R&&R.steps[i]&&R.steps[i].minutes;if(!m)break;const T=st.rct;if(T&&T.i===i&&T.run){rStopT();render();break}
+  if(!T||T.i!==i){rStopT();st.rct={i,left:m*60,run:false}}st.rct.run=true;render();
+  rTimer=setInterval(()=>{const T=st.rct;if(!T){rStopT();return}T.left--;document.querySelectorAll('.rtv').forEach(e=>e.textContent=fmtT(Math.max(0,T.left)));if(T.left<=0){rStopT();st.rct=null;render();toast(L('Hết giờ','Time’s up'))}},1000);break}
  case 'rck':st.rck=st.rck||{};st.rck[v]=!st.rck[v];render();break;
  case 'regenout':qU().rg=qMax('rg');go('week');st.sheet='regen0';renderSheet();break;
  case 'subscribe':st.sub='paid';go('me');toast(L('Bản mẫu: đã chuyển sang gói tháng, không thu tiền thật','Prototype: switched to the monthly plan, no real charge'));break;

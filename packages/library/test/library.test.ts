@@ -85,3 +85,20 @@ describe("weekly menu from the library", () => {
     }
   });
 });
+
+describe("dish steps", () => {
+  it("every dish has steps, and timers are whole positive minutes", () => {
+    for (const d of dishes) {
+      expect(d.steps.length, d.id).toBeGreaterThan(0);
+      for (const s of d.steps) {
+        expect(s.text.trim().length, d.id).toBeGreaterThan(3);
+        expect(s.text, d.id).not.toMatch(/@\d|\|/);
+        if (s.minutes !== undefined) expect(Number.isInteger(s.minutes) && s.minutes > 0 && s.minutes <= 120, d.id).toBe(true);
+      }
+    }
+  });
+
+  it("steps carry no links or first-person voice", () => {
+    for (const d of dishes) for (const s of d.steps) expect(s.text, d.id).not.toMatch(/https?:|mình|tôi|chuyên gia/i);
+  });
+});

@@ -82,6 +82,8 @@ export interface RealRecipe {
   fat: number;
   servings: number;
   lines: { vi: string; en: string; grams: number }[];
+  /** AI-drafted steps (Vietnamese); `minutes` sets a timer. */
+  steps: { text: string; minutes?: number }[];
   reviewed: boolean;
 }
 
@@ -100,6 +102,7 @@ export function realRecipe(id: string, servings = 1): RealRecipe | null {
     fat: n.fat_g,
     servings: s,
     reviewed: d.reviewed,
+    steps: d.steps.map((s) => ({ ...s })),
     lines: scaleIngredients(d.lines, s).map((l) => {
       const ing = ingredientById(l.ingredientId);
       return { vi: ing?.name_vi ?? l.ingredientId, en: ing?.name_en ?? l.ingredientId, grams: l.grams };
