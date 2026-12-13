@@ -6,3 +6,5 @@
 - Next: owner approves plan, reviews dishes; run `pnpm --filter @hara/library import:usda <csv folder>`
   on the official SR Legacy download; decide on the Viện Dinh dưỡng table and on CONDITION_FLAGS;
   wire the seed into `wrangler d1 execute` for local/preview only.
+- 2026-12-13: Owner approved the condition links (hypertension → sodium, diabetes → free sugar, gout → purine).
+  Still open: dish review, verifying ingredient values against USDA.

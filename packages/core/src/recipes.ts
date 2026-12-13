@@ -37,8 +37,8 @@ export const SODIUM_PER_MEAL_MG = 2000 / 3;
 export const FREE_SUGAR_ENERGY_SHARE = 0.1;
 
 /**
- * Proposed link from flags to the health-condition tags they matter for.
- * Pending owner review before the app shows condition warnings.
+ * Link from flags to the health-condition tags they matter for.
+ * Approved by the owner on 2026-12-13 (see work/0015-dish-library/plan.md).
  */
 export const CONDITION_FLAGS = {
   hypertension: "high_sodium",

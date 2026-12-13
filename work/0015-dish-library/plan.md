@@ -17,8 +17,8 @@ Risk: medium (adds health-related flags; no user health data touched). Needs Gat
   - `high_free_sugar`: free sugar above 10% of the dish's energy (WHO 2015 sugars guideline).
   - `high_purine`: contains organ meat, shellfish or sardines (ACR 2012 gout guideline,
     Khanna et al., Arthritis Care Res 2012;64(10):1431-46).
-- `CONDITION_FLAGS` proposes hypertension → sodium, diabetes → free sugar, gout → purine.
-  **Owner decision** before any warning is shown to users.
+- `CONDITION_FLAGS` links hypertension → sodium, diabetes → free sugar, gout → purine.
+  Approved by the owner on 2026-12-13.
 - `packages/library`: `ingredients.ts` (101 ingredients), `dishes.ts` (153 dishes, compact rows),
   `index.ts` (parsed dishes with computed nutrition), `seed.ts` (`librarySeedSql`, idempotent
   `INSERT OR REPLACE`, everything `draft`, not public).
