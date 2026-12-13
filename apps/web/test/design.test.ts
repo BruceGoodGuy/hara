@@ -31,6 +31,12 @@ describe("design", () => {
     }
   });
 
+  it("top-bar buttons are scoped so the progress-bar .tb rule can't squash them", () => {
+    const css = readFileSync(at("src/styles/app.css"), "utf8");
+    expect(css).toMatch(/\.top \.tb\{[^}]*height:44px[^}]*overflow:visible/);
+    expect(css).not.toMatch(/(^|\})\.tb\{[^}]*height:44px/);
+  });
+
   it("vi and en have the same message keys", () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(vi).sort());
   });

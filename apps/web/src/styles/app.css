@@ -31,8 +31,9 @@ svg.i.s{width:18px;height:18px}
 /* stage */
 .top{display:flex;align-items:center;gap:4px;height:44px;padding:0 6px 0 14px;border-bottom:1px solid var(--line);background:var(--bg)}
 .top .lbl{flex:1;min-width:0;font:500 13px var(--fu);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb{min-width:44px;height:44px;display:grid;place-items:center;border-radius:12px;font:700 13px var(--fu)}
-.tb:hover{background:var(--sunk)}
+/* Scoped: .tb is also the progress-bar class further down. */
+.top .tb{flex:0 0 auto;min-width:44px;height:44px;margin:0;display:grid;place-items:center;border-radius:12px;background:transparent;overflow:visible;font:700 13px var(--fu)}
+.top .tb:hover{background:var(--sunk)}
 .stage{display:block}
 .device{position:relative;height:calc(100dvh - 44px);overflow:hidden;background:var(--bg)}
 .screen{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
