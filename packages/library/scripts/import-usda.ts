@@ -35,12 +35,8 @@ function* rows(path: string): Generator<string[]> {
 
 // Ingredients whose SR description is not confirmed yet: keywords (case-insensitive substrings).
 const SEARCH: Record<string, string[]> = {
-  beef_lean: ["beef, round", "lean only", "raw"],
-  beef_brisket: ["beef, brisket", "raw"],
-  chicken_breast: ["chicken", "breast", "meat only", "raw"],
-  sticky_rice_cooked: ["glutinous"],
-  rice_noodle: ["rice noodles"],
-  water_spinach: ["swamp cabbage"],
+  // "a|b" means either keyword.
+  water_spinach: ["swamp|skunk|convolvulus|kangkong|water spinach|ipomoea"],
 };
 
 const dir = process.argv[2];
@@ -78,7 +74,7 @@ for (const i of ingredients) {
 const searchHits = new Map<string, string[]>();
 const searchFdc = new Set<string>();
 for (const [id, keys] of Object.entries(SEARCH)) {
-  const hits = allDescriptions.filter((d) => keys.every((k) => d.toLowerCase().includes(k)));
+  const hits = allDescriptions.filter((d) => keys.every((k) => k.split("|").some((alt) => d.toLowerCase().includes(alt))));
   searchHits.set(id, hits);
   for (const d of hits) searchFdc.add(descToFdc.get(d) ?? "");
 }

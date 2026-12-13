@@ -18,3 +18,6 @@
 - 2026-12-13: Owner does not accept provisional values. Brisket set to the flat-half lean-only entry the owner's
   run listed. import-usda now prints every SR entry matching keywords for the 6 unconfirmed ingredients, with
   values, so one more run settles them. Any ingredient USDA truly lacks gets dropped or its dishes changed.
+- 2026-12-13: Third run: beef_lean (top round steak lean 0" all grades), beef_brisket (flat half lean 0" all grades),
+  chicken_breast (no added solution), sticky rice, rice noodles set to exact SR values. 100/101 verified. Water spinach:
+  'swamp cabbage' search found nothing; used by 4 dishes; owner to choose broader search, substitute or drop.
