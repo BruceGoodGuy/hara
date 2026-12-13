@@ -444,6 +444,13 @@ svg.i.s{width:18px;height:18px}
 .notes,.bchrome,#bnotes{display:none!important}
 .top .home{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;margin-right:2px}
 .top .home svg{width:26px;height:26px}
+/* Phones: pin the app frame to the viewport instead of sizing it with 100dvh.
+   iOS (Safari and Home Screen apps) can report a dvh shorter than the screen,
+   which left the tab bar floating mid-screen with content showing below it. */
+@media (max-width:979.98px){
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ .device{position:fixed;top:44px;left:0;right:0;bottom:0;height:auto}
+}
 @media (min-width:980px){
  .top{display:flex}
  .stage{display:block;padding:0}
