@@ -37,7 +37,7 @@ describe("design", () => {
 
   it("the app page loads its renderer as a bundled module, never inline", () => {
     const page = readFileSync(at("src/pages/app/index.astro"), "utf8");
-    expect(page).toMatch(/<script>\s*import "..\/..\/app\/hara-app.js";\s*<\/script>/);
+    expect(page).toMatch(/<script>\s*import "..\/..\/app\/bridge";\s*import "..\/..\/app\/hara-app.js";\s*<\/script>/);
     expect(page).not.toMatch(/is:inline|\son[a-z]+=/);
     for (const id of ["lbl", "blang", "btheme", "screen", "layer", "toast"]) expect(page).toContain(`id="${id}"`);
   });

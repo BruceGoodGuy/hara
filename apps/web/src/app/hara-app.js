@@ -1,9 +1,10 @@
 // @ts-nocheck
 // Hara app screens, adopted from the approved prototype v2 (2026-12-12) so the web app matches the design
-// screen for screen. Runs on sample data until the API serves real data; nothing here is sent to a server.
+// screen for screen. Sample data unless a signed-in profile is loaded; this file makes no network calls.
+// Account calls live in account.ts and reach this file only through globalThis.haraHooks (bridge.ts).
 // Saved in localStorage: language, theme, cooking view, taste and favourite dishes only (no health data).
 {
-const R0=document.documentElement,$=s=>document.querySelector(s);
+const R0=document.documentElement,$=s=>document.querySelector(s),H=()=>globalThis.haraHooks||{};
 const st={lang:'vi',med:{s:'',c:[],tips:false,ack:false,ins:''},ciok:false,ftopic:'all',show:'left',checked:false,w:74.3,sleep:'low',lunch:false,pick:0,rec:'ga',boxes:2,step:0,tLeft:0,tTotal:0,tRun:false,tStep:-1,plan:'month',sub:'trial',useT:{rg:1,nd:1,ph:0},useP:{rg:1,nd:7,ph:1},keepFav:true,day:15,sheet:null,scr:'today',view:'steps',taste:{salt:1,spice:1},fav:['ga','ca'],done:[],rate:{salt:1,spice:1},ob:0,fresh:false,newb:false,acct:false,from:'',log:[],term:null,q:'',email:'',health:'',hkSel:{steps:true,work:true,sleep:true,weight:true,hr:false},dev:'phone',inst:false,notif:false,ntime:'6:30',prof:{age:28,sex:'f',h:160,w:64,job:0,train:1,sports:['walk'],sleepH:1,goal:'lose',lvl:0,time:30,once:true,tools:['rice','pot'],budget:350000,avoid:[],goalW:58}};
 st.scr='ob';
 try{const s=JSON.parse(localStorage.getItem('bm2')||'{}');if(s.lang==='en'||s.lang==='vi')st.lang=s.lang;if(s.theme==='light'||s.theme==='dark')R0.dataset.theme=s.theme;if(s.view==='all'||s.view==='steps')st.view=s.view;if(s.taste&&s.taste.salt>=0&&s.taste.salt<=2&&s.taste.spice>=0&&s.taste.spice<=2)st.taste={salt:+s.taste.salt,spice:+s.taste.spice};if(Array.isArray(s.fav))st.fav=s.fav.filter(x=>['ga','dauhu','ca','bo','sa','loc','ro','gata'].includes(x))}catch(e){}
@@ -52,7 +53,7 @@ const plan=()=>{const P=st.prof,G0=medND()?GOALS.keep:(GOALS[P.goal]||GOALS.lose
  const floor=Math.max(P.sex==='m'?1500:1200,bmr);let k=G.m<1?Math.max(floor,maint*G.m):maint*G.m+(medOn('breast')?330:0);k=Math.round(k/50)*50;if(k<floor)k=Math.ceil(floor/50)*50;
  const p=Math.round(refW*(medOn('kid')?.8:pk)),f=Math.max(25,Math.round(k/1000*14)),c=Math.max(60,Math.round((k-p*4-k*.3)/4));
  return {k,p,pk:medOn('kid')?.8:pk,c,f,maint:Math.round(maint/50)*50,pace:Math.round(Math.abs(maint-k)*7/7700*10)/10}};
-const tg=()=>st.mac&&st.mac.mode==='own'?{k:st.mac.k,p:st.mac.p,c:st.mac.c,f:st.mac.fib}:st.fresh?plan():T;
+const tg=()=>st.mac&&st.mac.mode==='own'?{k:st.mac.k,p:st.mac.p,c:st.mac.c,f:st.mac.fib}:st.fresh?(H().targets?(H().targets(st.prof,st.w,medND())||T):plan()):T;
 const pf=()=>st.fresh?Math.max(.6,Math.min(1.3,tg().k*.33/610)):1;
 const rk=r=>Math.round(r.k*pf()/10)*10,rpv=r=>Math.round(r.p*pf());
 const frac=v=>{const r=Math.max(.25,Math.round(v*4)/4),w=Math.floor(r),pt=r-w,P={.25:'1/4',.5:L('nửa','1/2'),.75:'3/4'};return w?(w+(pt?' '+(pt===.5?'1/2':P[pt]):'')):P[pt]};
@@ -774,7 +775,7 @@ let timerId=null;
 const render=()=>{const s=st.scr;$('#screen').innerHTML=S[s]();chrome();renderSheet();if($('#rulob'))initRuler('rulob')};
 const go=s=>{if(st.scr!==s)st.back=st.scr;st.scr=s;st.sheet=null;if(location.hash.slice(1)!==s)history.replaceState(null,'','#'+s);render();$('#screen').scrollTop=0};
 const chrome=()=>{R0.lang=st.lang;const dark=R0.dataset.theme?R0.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
- $('#lbl').textContent=L('Bản thử nghiệm, dữ liệu mẫu','Preview, sample data');$('#blang').textContent=st.lang==='vi'?'EN':'VI';$('#blang').setAttribute('aria-label',L('Chuyển sang tiếng Anh','Switch to Vietnamese'));
+ $('#lbl').textContent=H().signedIn?.()?L('Tài khoản của bạn','Your account'):L('Bản thử nghiệm, dữ liệu mẫu','Preview, sample data');$('#blang').textContent=st.lang==='vi'?'EN':'VI';$('#blang').setAttribute('aria-label',L('Chuyển sang tiếng Anh','Switch to Vietnamese'));
  $('#btheme').innerHTML=ic(dark?'sun':'moon');$('#btheme').setAttribute('aria-label',dark?L('Giao diện sáng','Light mode'):L('Giao diện tối','Dark mode'));};
 const renderSheet=()=>{const l=$('#layer');if(!st.sheet){l.innerHTML='';return}
  l.innerHTML=false?`<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true"><button class="grab" data-a="close" aria-label="${L('Đóng','Close')}"></button><div class="notes" style="display:block"></div></div>`:`<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true"><button class="grab" data-a="close" aria-label="${L('Đóng','Close')}"></button>${SH[st.sheet]()}</div>`;
@@ -800,7 +801,7 @@ const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  case 'checkin':st.ciok=false;if(st.scr==='cook'||st.scr==='paywall'||st.scr==='recipe')st.scr='today';st.sheet='checkin';render();break;
  case 'shop':go('shop');break;
  case 'quick':st.sheet='quick';renderSheet();break;
- case 'cisave':st.checked=true;st.ciok=true;renderSheet();break;
+ case 'cisave':H().weighed?.(st.w);st.checked=true;st.ciok=true;renderSheet();break;
  case 'cidone':st.ciok=false;st.sheet=null;render();break;
  case 'ftopic':st.ftopic=v;render();break;
  case 'medc':{const M=st.med;if(M.s!=='some'){M.s='some';M.c=[]}M.c=M.c.includes(v)?M.c.filter(x=>x!==v):[...M.c,v];if(!M.c.includes('dm'))M.ins='';if(!M.c.length)M.s='';render();break}
@@ -874,7 +875,7 @@ const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  case 'newb':st.newb=!st.newb;render();toast(st.newb?L('Đã bật chế độ người mới','Beginner mode on'):L('Đã tắt chế độ người mới','Beginner mode off'));break;
  case 'log':{const f=FOODS[+v];if(!f)break;if(st.fresh)st.log.push(f);st.q='';st.sheet=null;render();toast(L('Đã ghi ','Logged ')+A(f[0]).toLowerCase());break}
  case 'plan':st.plan=v;render();break;
- case 'trial':st.sub='trial';if(st.from==='ob'){st.fresh=true;st.newb=st.prof.lvl===0;st.w=st.prof.w;st.checked=false;st.lunch=false;st.log=[];st.drew=false;st.from=''}go('today');setTimeout(()=>act('checkin'),250);break;
+ case 'trial':st.sub='trial';if(st.from==='ob'){H().profileDone?.(st.prof);st.fresh=true;st.newb=st.prof.lvl===0;st.w=st.prof.w;st.checked=false;st.lunch=false;st.log=[];st.drew=false;st.from=''}go('today');setTimeout(()=>act('checkin'),250);break;
  case 'adj':st.adj=v;render();if(v==='yes')toast(L('Đã áp dụng 1.980 kcal từ thứ Hai','1,980 kcal from Monday'));break;
  case 'sharego':st.shr.kind='dish';st.shr.id=REC[v]?v:'ga';st.sheet=null;go('share');break;
  case 'shareexit':go(['book','me','recipe','trend'].includes(st.back)?st.back:'today');break;
@@ -920,5 +921,6 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!R0
 const mqW=matchMedia('(min-width:980px)');const devSet=()=>{st.dev=mqW.matches?'web':'phone';R0.dataset.dev=st.dev};devSet();mqW.addEventListener('change',()=>{devSet();render()});
 const fromHash=()=>{const h=location.hash.slice(1);if(h==='ob'){st.ob=0;st.from='';st.health=''}if(h&&S[h]&&h!==st.scr){st.scr=h;st.sheet=null;render();return true}return false};
 addEventListener('hashchange',fromHash);
+globalThis.haraApp={st,render,go,toast,act};
 if(!fromHash())render();
 }

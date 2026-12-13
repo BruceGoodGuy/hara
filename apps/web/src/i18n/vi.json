@@ -129,5 +129,6 @@
   "menu.ai": "AI: món ăn và cách chia bữa do AI soạn, chưa được chuyên gia duyệt. Calo và đạm được tính từ số gam nguyên liệu theo bảng USDA.",
   "menu.disclaimer": "Thực đơn là gợi ý, không thay cho lời khuyên của bác sĩ hay chuyên gia dinh dưỡng.",
   "nav.menu.short": "Thực đơn tuần",
-  "calc.toMenu": "Lên thực đơn tuần với số này"
+  "calc.toMenu": "Lên thực đơn tuần với số này",
+  "app.saveError": "Chưa lưu được hồ sơ. Thử lại sau nhé."
 }

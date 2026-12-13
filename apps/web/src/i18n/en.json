@@ -129,5 +129,6 @@
   "menu.ai": "AI: dishes and meal splits were drafted by AI and are not yet reviewed by an expert. Calories and protein are computed from ingredient grams using USDA data.",
   "menu.disclaimer": "The menu is a suggestion, not a substitute for advice from a doctor or dietitian.",
   "nav.menu.short": "Weekly menu",
-  "calc.toMenu": "Plan a weekly menu with these numbers"
+  "calc.toMenu": "Plan a weekly menu with these numbers",
+  "app.saveError": "Couldn’t save your profile. Try again later."
 }
