@@ -1,0 +1,122 @@
+---
+// Weekly menu. Prerendered; the plan is built in the browser with the shared @hara/core
+// planner and the @hara/library dishes, so targets and health conditions never leave the
+// page. Sign-in lands here too; saving a week to the account comes with the plans API.
+import Base from "../layouts/Base.astro";
+import { pick, t } from "../i18n";
+
+const L = "vi" as const;
+const title = `${t(L, "menu.title")} — Hara`;
+const description = t(L, "menu.description");
+const conditions = ["hypertension", "diabetes", "gout"] as const;
+const strings = JSON.stringify(pick(L, "menu."));
+---
+<Base title={title} description={description} path="/app" noindex>
+  <div class="wrap">
+    <div class="page-h">
+      <h1 class="h1">{t(L, "menu.title")}</h1>
+      <p class="lead">{description}</p>
+    </div>
+    <div class="two">
+      <div class="card form-card">
+        <form id="menu" class="form" data-strings={strings} novalidate>
+          <div class="row2 cols2">
+            <label class="field">{t(L, "menu.kcal")} <input name="kcal" type="number" inputmode="numeric" min="1200" max="5000" step="10" required /></label>
+            <label class="field">{t(L, "menu.protein")} <input name="protein" type="number" inputmode="numeric" min="40" max="300" required /></label>
+          </div>
+          <p class="muted"><a href="/tinh-calo">{t(L, "menu.fromCalc")}</a></p>
+          <label class="check"><input type="checkbox" name="cookOnce" checked /> <span>{t(L, "menu.cookOnce")}</span></label>
+          <fieldset class="form">
+            <legend>{t(L, "menu.conditions")}</legend>
+            {conditions.map((c) => (
+              <label class="check"><input type="checkbox" name="condition" value={c} /> <span>{t(L, `menu.condition.${c}`)}</span></label>
+            ))}
+            <p class="muted">{t(L, "menu.conditions.private")}</p>
+          </fieldset>
+          <button class="btn bco full" type="submit">{t(L, "menu.submit")}</button>
+          <button class="btn bline full" type="button" id="again" hidden>{t(L, "menu.again")}</button>
+        </form>
+      </div>
+      <div>
+        <p class="note">{t(L, "menu.ai")}</p>
+        <p class="muted after">{t(L, "menu.disclaimer")}</p>
+      </div>
+    </div>
+    <output id="week" class="week" for="menu" aria-live="polite"></output>
+  </div>
+  <script>
+    import { buildMenu, dishTitle, readMenuForm, shoppingLines, targetsFromQuery } from "../lib/menu";
+
+    const form = document.querySelector<HTMLFormElement>("#menu")!;
+    const again = document.querySelector<HTMLButtonElement>("#again")!;
+    const out = document.querySelector<HTMLOutputElement>("#week")!;
+    const s = JSON.parse(form.dataset.strings ?? "{}") as Record<string, string>;
+    const fmt = (key: string, vars: Record<string, string | number> = {}) =>
+      (s[key] ?? "").replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+    const num = (n: number) => n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    };
+
+    const q = targetsFromQuery(location.search);
+    if (q.kcal) (form.elements.namedItem("kcal") as HTMLInputElement).value = String(q.kcal);
+    if (q.protein) (form.elements.namedItem("protein") as HTMLInputElement).value = String(q.protein);
+
+    function render(seed: number) {
+      const r = buildMenu(readMenuForm(new FormData(form)), seed);
+      out.replaceChildren();
+      if (!r.ok) {
+        out.append(el("p", "msg", fmt(`menu.error.${r.error}`)));
+        again.hidden = true;
+        return;
+      }
+      r.menu.days.forEach((day, i) => {
+        const card = el("section", "card day");
+        card.append(el("h2", "h3", fmt(`menu.day.${i}`)));
+        for (const meal of day.meals) {
+          const block = el("div", "meal");
+          block.append(el("h3", "meal-h", fmt(`menu.meal.${meal.meal}`)));
+          const ul = el("ul");
+          for (const item of meal.items) {
+            const li = el("li");
+            const head = el("div", "dish");
+            head.append(el("span", "dish-t", dishTitle(item.dishId)));
+            head.append(el("span", "muted", `${fmt("menu.portion", { n: num(item.portion) })} · ${item.macros.kcal} kcal · ${num(item.macros.protein_g)} g`));
+            li.append(head);
+            if (item.leftover) li.append(el("p", "muted", fmt("menu.leftover")));
+            const cook = item.cookServings ?? (item.leftover ? 0 : item.portion);
+            if (item.cookServings) {
+              li.append(el("p", "muted", fmt("menu.cook", { total: num(item.cookServings), now: num(item.portion), later: num(item.cookServings - item.portion) })));
+            }
+            if (cook > 0) {
+              const det = el("details");
+              det.append(el("summary", undefined, fmt("menu.ingredients")));
+              const ing = el("ul", "ing");
+              for (const l of shoppingLines(item.dishId, cook)) ing.append(el("li", undefined, `${l.name}: ${l.grams} g`));
+              det.append(ing);
+              li.append(det);
+            }
+            ul.append(li);
+          }
+          block.append(ul);
+          card.append(block);
+        }
+        card.append(el("p", "day-total", fmt("menu.total", { kcal: day.totals.kcal, protein: Math.round(day.totals.protein_g) })));
+        if (!day.withinTarget) card.append(el("p", "muted", fmt("menu.offTarget")));
+        out.append(card);
+      });
+      again.hidden = false;
+    }
+
+    const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      render(newSeed());
+    });
+    again.addEventListener("click", () => render(newSeed()));
+    if (q.kcal && q.protein) render(newSeed());
+  </script>
+</Base>

@@ -166,3 +166,18 @@ legend { font-weight: 600; font-size: 15px; margin-bottom: 6px; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 .after { margin-top: 14px; }
 .note.top { margin-top: 24px; }
+
+/* weekly menu */
+.row2.cols2 { grid-template-columns: 1fr 1fr; }
+.week:not(:empty) { display: grid; gap: 16px; margin: 32px 0 48px; }
+.day .h3 { margin-bottom: 12px; }
+.meal { padding: 12px 0; border-top: 1px solid var(--line); }
+.meal-h { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--co); margin-bottom: 8px; }
+.meal > ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.dish { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; align-items: baseline; }
+.dish-t { font-weight: 600; }
+.meal details { margin-top: 4px; font-size: 14px; color: var(--ink2); }
+.meal summary { cursor: pointer; color: var(--co); font-weight: 600; }
+.ing { margin: 6px 0 0; padding-left: 18px; }
+.day-total { padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; }
+@media (min-width: 860px) { .week:not(:empty) { grid-template-columns: 1fr 1fr; } }
