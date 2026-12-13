@@ -32,7 +32,7 @@ risk: medium · size: S
 None. Existing migrations are applied as they are.
 
 ## Tests
-CI dry-runs both Worker configs (`pnpm check:deploy`) and checks `apps/web/dist/index.html` exists.
+CI dry-runs both Worker configs (`pnpm check:deploy`) and checks `apps/web/dist/client/index.html` exists.
 
 ## Security checklist
 - [x] No secret values in the repo; secret names only (from `apps/api/src/env.ts`).

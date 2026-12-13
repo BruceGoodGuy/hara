@@ -15,7 +15,7 @@
     "dev:stack": "pnpm --filter @hara/web build && pnpm --filter @hara/api exec wrangler dev -c ../web/worker/wrangler.jsonc -c wrangler.jsonc",
     "deploy:api": "pnpm --filter @hara/api exec wrangler deploy --env production",
     "deploy:web": "pnpm --filter @hara/web build && pnpm --filter @hara/api exec wrangler deploy -c ../web/worker/wrangler.jsonc",
-    "check:deploy": "node -e \"require('fs').accessSync('apps/web/dist/index.html')\" && pnpm --filter @hara/api exec wrangler deploy -c ../web/worker/wrangler.jsonc --dry-run --outdir ../../.wrangler-check/web && pnpm --filter @hara/api exec wrangler deploy --env production --dry-run --outdir ../../.wrangler-check/api"
+    "check:deploy": "node -e \"console.log(require('fs').readdirSync('apps/web/dist'));require('fs').accessSync('apps/web/dist/client/index.html')\" && pnpm --filter @hara/api exec wrangler deploy -c ../web/worker/wrangler.jsonc --dry-run --outdir ../../.wrangler-check/web && pnpm --filter @hara/api exec wrangler deploy --env production --dry-run --outdir ../../.wrangler-check/api"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
