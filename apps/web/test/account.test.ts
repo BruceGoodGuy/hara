@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { computeTargets } from "@hara/core";
+import { activityOf, fromApi, loadProfile, saveProfile, screenTargets, signedIn, toApi, type ScreenProfile } from "../src/app/account";
+
+const base: ScreenProfile = { age: 28, sex: "f", h: 160, w: 64, job: 0, train: 1, goal: "lose", lvl: 0, budget: 350000, avoid: ["ngò"], once: true };
+
+describe("app account mapping", () => {
+  it("maps the screens' profile to the API's profile", () => {
+    expect(toApi(base, 2026)).toEqual({
+      sex: "female", birthYear: 1998, heightCm: 160, activity: "sedentary_training", goal: "lose",
+      cookingLevel: "beginner", budgetVnd: 350000, taste: { likes: [], avoids: ["ngò"] },
+    });
+    expect(toApi({ ...base, goal: "cut", lvl: 2, sex: "m" }, 2026)).toMatchObject({ goal: "cut_preserve", cookingLevel: "confident", sex: "male" });
+  });
+
+  it("reads a saved profile back without losing the API's answers", () => {
+    for (const goal of ["lose", "cut", "keep", "muscle", "gain"]) {
+      for (const [job, train] of [[0, 0], [0, 2], [1, 1], [2, 2]] as const) {
+        const api = toApi({ ...base, goal, job, train }, 2026);
+        const back = fromApi(api, base, 2026);
+        expect(toApi(back, 2026)).toEqual(api);
+        expect(back.w).toBe(base.w);
+      }
+    }
+  });
+
+  it("orders activity from least to most", () => {
+    expect(activityOf(0, 0)).toBe("sedentary");
+    expect(activityOf(0, 1)).toBe("sedentary_training");
+    expect(activityOf(0, 3)).toBe("active");
+    expect(activityOf(1, 0)).toBe("active");
+    expect(activityOf(1, 2)).toBe("very_active");
+    expect(activityOf(2, 0)).toBe("very_active");
+  });
+
+  it("shows targets from the shared calculation, never its own maths", () => {
+    const t = computeTargets({ sex: "female", age: 28, heightCm: 160, weightKg: 64, activity: "sedentary_training", goal: "lose" });
+    expect(screenTargets(base, 64, false)).toEqual({ k: t.kcal, p: t.proteinG, c: t.carbsG, f: t.fiberG });
+  });
+
+  it("needs a weight, and shows maintenance when weight loss is ruled out", () => {
+    expect(screenTargets(base, 0, false)).toBeNull();
+    const keep = computeTargets({ sex: "female", age: 28, heightCm: 160, weightKg: 64, activity: "sedentary_training", goal: "maintain" });
+    expect(screenTargets(base, 64, true)?.k).toBe(keep.kcal);
+  });
+});
+
+describe("app account calls", () => {
+  const fake = (status: number, body?: unknown) => {
+    const calls: Array<[string, RequestInit | undefined]> = [];
+    const f = (async (url: string, init?: RequestInit) => {
+      calls.push([url, init]);
+      return new Response(body === undefined ? null : JSON.stringify(body), { status });
+    }) as unknown as typeof fetch;
+    return { f, calls };
+  };
+
+  it("knows whether someone is signed in", async () => {
+    expect(await signedIn(fake(200, {}).f)).toBe(true);
+    expect(await signedIn(fake(401).f)).toBe(false);
+  });
+
+  it("loads and saves only the profile, same-origin", async () => {
+    const api = toApi(base, 2026);
+    expect(await loadProfile(fake(200, { profile: api }).f)).toEqual(api);
+    expect(await loadProfile(fake(200, { profile: null }).f)).toBeNull();
+    const put = fake(204);
+    expect(await saveProfile(api, put.f)).toBe(true);
+    const [url, init] = put.calls[0]!;
+    expect(url).toBe("/api/v1/me/profile");
+    expect(init?.method).toBe("PUT");
+    expect(JSON.parse(String(init?.body))).not.toHaveProperty("weightKg");
+    expect(await saveProfile(api, fake(422).f)).toBe(false);
+  });
+});

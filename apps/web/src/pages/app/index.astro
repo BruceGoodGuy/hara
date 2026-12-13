@@ -30,7 +30,7 @@ const L = "vi" as const;
       <button class="tb" id="bnotes" hidden></button>
     </div>
     <div class="stage">
-      <div class="device" id="device">
+      <div class="device" id="device" data-save-error={t(L, "app.saveError")}>
         <div class="screen" id="screen"></div>
         <div id="layer"></div>
         <div id="toast" aria-live="polite"></div>
@@ -39,6 +39,7 @@ const L = "vi" as const;
     </div>
     <noscript><p style="padding:20px">{t(L, "app.noscript")}</p></noscript>
     <script>
+      import "../../app/bridge";
       import "../../app/hara-app.js";
     </script>
   </body>
