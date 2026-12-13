@@ -36,9 +36,31 @@ if (!dir) throw new Error("Usage: node scripts/import-usda.ts <sr-legacy-csv-fol
 
 const wanted = new Map(ingredients.map((i) => [i.usda.toLowerCase(), i]));
 const fdcToId = new Map<string, string>();
+const matchedAs = new Map<string, string>();
+const allDescriptions: string[] = [];
 for (const [fdcId, , description] of rows(join(dir, "food.csv"))) {
-  const hit = description && wanted.get(description.toLowerCase());
-  if (fdcId && hit) fdcToId.set(fdcId, hit.id);
+  if (!fdcId || !description) continue;
+  allDescriptions.push(description);
+  const hit = wanted.get(description.toLowerCase());
+  if (hit) { fdcToId.set(fdcId, hit.id); matchedAs.set(hit.id, description); }
+}
+// No exact match: accept a single SR entry that starts with our description
+// (SR adds suffixes such as "(Includes foods for USDA's Food Distribution Program)").
+const descToFdc = new Map<string, string>();
+for (const [fdcId, , description] of rows(join(dir, "food.csv"))) if (fdcId && description) descToFdc.set(description, fdcId);
+const words = (s: string) => s.toLowerCase().split(/[^a-z0-9%]+/).filter((w) => w.length > 2);
+const suggestions = new Map<string, string[]>();
+for (const i of ingredients) {
+  if (matchedAs.has(i.id)) continue;
+  const starts = allDescriptions.filter((d) => d.toLowerCase().startsWith(i.usda.toLowerCase()));
+  const only = starts.length === 1 ? starts[0] : undefined;
+  if (only) {
+    fdcToId.set(descToFdc.get(only) ?? "", i.id);
+    matchedAs.set(i.id, only);
+    continue;
+  }
+  const key = words(i.usda.split(",").slice(0, 2).join(" "));
+  suggestions.set(i.id, allDescriptions.filter((d) => key.every((w) => d.toLowerCase().includes(w))).slice(0, 6));
 }
 
 const byNutrient = new Map<string, Field>(Object.entries(NUTRIENTS).map(([field, nid]) => [nid, field as Field]));
@@ -52,7 +74,13 @@ for (const [, fdcId, nutrientId, amount] of rows(join(dir, "food_nutrient.csv"))
 
 for (const i of ingredients) {
   const o = official.get(i.id);
-  if (!o) { console.log(`${i.id}: NOT FOUND "${i.usda}"`); continue; }
+  if (!o) {
+    console.log(`${i.id}: NOT FOUND "${i.usda}"`);
+    for (const d of suggestions.get(i.id) ?? []) console.log(`    candidate: ${d}`);
+    continue;
+  }
+  const as = matchedAs.get(i.id);
+  if (as && as !== i.usda) console.log(`${i.id}: matched "${as}"`);
   const diffs = (Object.keys(NUTRIENTS) as Field[])
     .filter((f) => o[f] !== undefined && Math.abs((o[f] ?? 0) - i[f]) > Math.max(0.1, Math.abs(o[f] ?? 0) * 0.02))
     .map((f) => `${f} ${i[f]} -> ${o[f]}`);

@@ -26,9 +26,8 @@ Risk: medium (adds health-related flags; no user health data touched). Needs Gat
 - `scripts/import-usda.ts`: compares our values with the official SR Legacy CSV.
 
 ## Known limits
-- Ingredient values were entered by AI from SR Legacy and are **provisional** (`verified: false`):
-  this build environment could not download the official files. Run the import script on the
-  official CSV, fix differences, then set `verified`.
+- Ingredient values were entered by AI, then checked by the owner with the import script against the
+  official SR Legacy CSV: 91 verified, 10 still provisional until their USDA entry is matched.
 - Broths made from bones are not counted; phở/bún bowls read slightly low.
 - Recipe steps are empty for now; dish images and steps come later.
 

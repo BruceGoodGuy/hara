@@ -32,8 +32,9 @@ describe("dish library", () => {
     }
   });
 
-  it("keeps every ingredient provisional until verified against USDA", () => {
-    expect(ingredients.every((i) => i.usda.length > 0 && i.verified === false)).toBe(true);
+  it("names a USDA source for every ingredient and tracks which were checked", () => {
+    expect(ingredients.every((i) => i.usda.length > 0)).toBe(true);
+    expect(ingredients.filter((i) => i.verified).length).toBe(91);
   });
 
   it("flags known cases", () => {

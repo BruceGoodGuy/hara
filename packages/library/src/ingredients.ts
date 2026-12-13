@@ -2,9 +2,10 @@ import type { IngredientTag } from "@hara/core";
 
 /**
  * Ingredient values per 100 g, keyed to a USDA FoodData Central SR Legacy food by its
- * exact description (public domain, CC0). PROVISIONAL: entered by AI, not yet checked
- * against the official download; run scripts/import-usda.ts on the SR Legacy CSV to replace
- * them, then set `verified: true`. Until then every library recipe stays a draft.
+ * exact description (public domain, CC0). Values were entered by AI, then checked with
+ * scripts/import-usda.ts against the official SR Legacy CSV (2018-04) on 2026-12-13:
+ * rows within 2% were kept, rows outside were replaced by the official values.
+ * Ingredients in UNVERIFIED were not found under their description and stay provisional.
  */
 export interface Ingredient {
   id: string;
@@ -23,10 +24,12 @@ export interface Ingredient {
 
 type Row = [id: string, vi: string, en: string, usda: string, kcal: number, p: number, c: number, f: number, fiber: number, sodiumMg: number, tags?: IngredientTag[]];
 
+const UNVERIFIED = new Set(["beef_lean", "beef_brisket", "beef_ground", "chicken_breast", "rice_brown_cooked", "sticky_rice_cooked", "rice_noodle", "egg_noodle", "sweet_potato", "water_spinach"]);
+
 const rows: Row[] = [
-  ["pork_lean", "Thịt nạc heo", "Pork, lean", "Pork, fresh, loin, whole, separable lean only, raw", 143, 21.4, 0, 5.7, 0, 50],
+  ["pork_lean", "Thịt nạc heo", "Pork, lean", "Pork, fresh, loin, whole, separable lean only, raw", 143, 21.4, 0, 5.7, 0, 52],
   ["pork_belly", "Thịt ba chỉ", "Pork belly", "Pork, fresh, belly, raw", 518, 9.3, 0, 53, 0, 32],
-  ["pork_ground", "Thịt heo xay", "Ground pork", "Pork, ground, 84% lean / 16% fat, raw", 218, 18, 0, 16, 0, 61],
+  ["pork_ground", "Thịt heo xay", "Ground pork", "Pork, ground, 84% lean / 16% fat, raw", 218, 18, 0.44, 16, 0, 68],
   ["pork_ribs", "Sườn heo", "Pork spareribs", "Pork, fresh, spareribs, separable lean and fat, raw", 277, 15.5, 0, 23.4, 0, 81],
   ["pork_trotter", "Giò heo", "Pork feet", "Pork, fresh, variety meats and by-products, feet, raw", 212, 23.2, 0, 12.6, 0, 132],
   ["pork_liver", "Gan heo", "Pork liver", "Pork, fresh, variety meats and by-products, liver, raw", 134, 21.4, 2.5, 3.7, 0, 87, ["purine_avoid"]],
@@ -34,7 +37,7 @@ const rows: Row[] = [
   ["beef_brisket", "Nạm bò", "Beef brisket", "Beef, brisket, flat half, separable lean and fat, trimmed to 0\" fat, all grades, raw", 182, 20.7, 0, 10.4, 0, 71],
   ["beef_ground", "Bò xay", "Ground beef", "Beef, ground, 85% lean meat / 15% fat, raw", 215, 18.6, 0, 15, 0, 66],
   ["chicken_breast", "Ức gà", "Chicken breast", "Chicken, broilers or fryers, breast, meat only, raw", 120, 22.5, 0, 2.6, 0, 45],
-  ["chicken_thigh", "Đùi gà", "Chicken thigh", "Chicken, broilers or fryers, thigh, meat and skin, raw", 221, 16, 0, 17, 0, 84],
+  ["chicken_thigh", "Đùi gà", "Chicken thigh", "Chicken, broilers or fryers, thigh, meat and skin, raw", 221, 16.52, 0.25, 16.61, 0, 81],
   ["chicken_whole", "Thịt gà (cả da)", "Chicken, meat and skin", "Chicken, broilers or fryers, meat and skin, raw", 215, 18.6, 0, 15.1, 0, 70],
   ["duck", "Thịt vịt", "Duck", "Duck, domesticated, meat and skin, raw", 404, 11.5, 0, 39.3, 0, 63],
   ["egg", "Trứng gà", "Egg", "Egg, whole, raw, fresh", 143, 12.6, 0.7, 9.5, 0, 142],
@@ -48,8 +51,8 @@ const rows: Row[] = [
   ["mackerel", "Cá thu", "Mackerel", "Fish, mackerel, spanish, raw", 139, 19.3, 0, 6.3, 0, 59],
   ["salmon", "Cá hồi", "Salmon", "Fish, salmon, Atlantic, farmed, raw", 208, 20.4, 0, 13.4, 0, 59],
   ["sardine", "Cá mòi hộp", "Canned sardines", "Fish, sardine, Atlantic, canned in oil, drained solids with bone", 208, 24.6, 0, 11.5, 0, 307, ["purine_limit"]],
-  ["tofu", "Đậu phụ", "Tofu", "Tofu, raw, firm, prepared with calcium sulfate", 144, 15.8, 4.3, 8.7, 2.3, 14],
-  ["tofu_fried", "Đậu phụ chiên", "Fried tofu", "Tofu, fried", 271, 17.2, 10.5, 20.2, 3.9, 16],
+  ["tofu", "Đậu phụ", "Tofu", "Tofu, raw, firm, prepared with calcium sulfate", 144, 17.27, 2.78, 8.72, 2.3, 14],
+  ["tofu_fried", "Đậu phụ chiên", "Fried tofu", "Tofu, fried", 270, 18.82, 8.86, 20.18, 3.9, 16],
   ["soy_milk", "Sữa đậu nành", "Soy milk", "Soymilk, original and vanilla, unfortified", 54, 3.3, 6.3, 1.8, 0.6, 51],
   ["milk", "Sữa tươi không đường", "Whole milk", "Milk, whole, 3.25% milkfat, with added vitamin D", 61, 3.2, 4.8, 3.3, 0, 43],
   ["yogurt", "Sữa chua không đường", "Plain yogurt", "Yogurt, plain, whole milk", 61, 3.5, 4.7, 3.3, 0, 46],
@@ -128,5 +131,5 @@ const rows: Row[] = [
 ];
 
 export const ingredients: Ingredient[] = rows.map(([id, name_vi, name_en, usda, kcal, protein_g, carbs_g, fat_g, fiber_g, sodium_mg, tags = []]) => ({
-  id, name_vi, name_en, usda, kcal, protein_g, carbs_g, fat_g, fiber_g, sodium_mg, tags, verified: false,
+  id, name_vi, name_en, usda, kcal, protein_g, carbs_g, fat_g, fiber_g, sodium_mg, tags, verified: !UNVERIFIED.has(id),
 }));
