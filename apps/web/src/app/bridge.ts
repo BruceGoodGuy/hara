@@ -1,17 +1,19 @@
 /**
  * Runs before hara-app.js. Gives the screens the hooks they call (targets, sign-in state, weigh-ins,
  * onboarding done), then loads the signed-in profile, consent and weigh-ins for the screens.
- * Weight is sent only after the health-data consent in #hconsent is given.
+ * Weight and meals marked eaten are sent only after the health-data consent in #hconsent is given.
+ * The week's menu seed is kept on this device so the menu (and what was eaten) stays the same on reload.
  */
 import { weightTrend } from "@hara/core";
 import {
-  dailySeries, fromApi, loadProfile, loadWeighIns, localDay, logout, me, saveProfile, saveWeighIn, screenTargets,
-  setHealthConsent, toApi, type ScreenProfile, type WeighIn,
+  dailySeries, fromApi, loadMeals, loadProfile, loadWeighIns, localDay, logout, me, saveMeals, saveProfile,
+  saveWeighIn, screenTargets, setHealthConsent, toApi, type ScreenProfile, type WeighIn,
 } from "./account";
+import { eatenMeals, stillEaten, type RealDay } from "./real-week";
 
 interface AppHandle {
-  st: { prof: ScreenProfile; fresh: boolean; newb: boolean; scr: string; w: number; checked: boolean };
-  render: () => void; toast: (m: string) => void; act: (a: string) => void;
+  st: { prof: ScreenProfile; fresh: boolean; newb: boolean; scr: string; w: number; checked: boolean; ate?: string[] };
+  render: () => void; toast: (m: string) => void; act: (a: string) => void; today: () => RealDay | undefined;
 }
 const app = () => (globalThis as { haraApp?: AppHandle }).haraApp;
 const year = () => new Date().getFullYear();
@@ -24,10 +26,42 @@ let asked = false;
 let weightKg = 0;
 let history: WeighIn[] = [];
 
+// ---------- week seed (not personal: a random number per week) ----------
+const WEEK_KEY = "hara-week";
+const monday = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return localDay(d);
+};
+function storedSeed(): number | undefined {
+  try {
+    const v = JSON.parse(localStorage.getItem(WEEK_KEY) ?? "null") as { week?: string; seed?: number } | null;
+    return v?.week === monday() && Number.isInteger(v.seed) && v.seed! > 0 ? v.seed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function keepSeed(seed: number) {
+  try {
+    localStorage.setItem(WEEK_KEY, JSON.stringify({ week: monday(), seed }));
+  } catch {
+    /* private mode: the menu just changes on reload */
+  }
+}
+
+async function keepMeals(day: RealDay | undefined, eaten: readonly string[]) {
+  if (!account) return;
+  if (!consent) {
+    if (!asked) askConsent(() => keepMeals(day, eaten));
+    return;
+  }
+  if (!(await saveMeals(today(), eatenMeals(day, eaten)))) app()?.toast(device().mealsError ?? "");
+}
+
 async function keepWeight(kg: number) {
   if (!account || !(kg > 0)) return;
   if (!consent) {
-    if (!asked) askConsent(kg);
+    if (!asked) askConsent(() => keepWeight(kg));
     return;
   }
   const day = today();
@@ -37,15 +71,17 @@ async function keepWeight(kg: number) {
   } else app()?.toast(device().weightError ?? "");
 }
 
-function askConsent(kg: number) {
+function askConsent(then: () => Promise<void>) {
   const d = document.getElementById("hconsent") as HTMLDialogElement | null;
   if (!d) return;
   asked = true;
   d.onclose = async () => {
     if (d.returnValue !== "yes") return;
     consent = await setHealthConsent(true);
-    if (consent) await keepWeight(kg);
-    else app()?.toast(device().weightError ?? "");
+    if (consent) {
+      await then();
+      app()?.render();
+    } else app()?.toast(device().weightError ?? "");
   };
   d.showModal();
 }
@@ -59,6 +95,16 @@ function askConsent(kg: number) {
       else app()?.toast(device().saveError ?? "");
     });
   },
+  mealsKept: () => account && consent,
+  seed: () => {
+    const s = storedSeed();
+    if (s) return s;
+    const n = crypto.getRandomValues(new Uint32Array(1))[0]! || 1;
+    keepSeed(n);
+    return n;
+  },
+  reseed: (n: number) => keepSeed(n),
+  ate: (day: RealDay | undefined, eaten: string[]) => void keepMeals(day, eaten),
   targets: (p: ScreenProfile, _w: number, blocked: boolean) => screenTargets(p, weightKg, blocked),
   count: () => history.filter((w) => w.day > localDay(new Date(Date.now() - 28 * 86_400_000))).length,
   weights: () => (history.length >= 2 ? dailySeries(history, today()) : undefined),
@@ -82,9 +128,10 @@ void (async () => {
   if (!m) return;
   account = true;
   consent = m.healthConsent;
-  const [saved, list] = await Promise.all([
+  const [saved, list, meals] = await Promise.all([
     loadProfile(),
     consent ? loadWeighIns(localDay(new Date(Date.now() - 89 * 86_400_000)), today()) : Promise.resolve(null),
+    consent ? loadMeals(today(), today()) : Promise.resolve(null),
   ]);
   history = list ?? [];
   const a = app();
@@ -103,6 +150,8 @@ void (async () => {
     weightKg = a.st.w = a.st.prof.w = last.kg;
     a.st.checked = last.day === today();
   }
+  const eaten = meals?.find((d) => d.day === today())?.meals;
+  if (eaten?.length) a.st.ate = stillEaten(a.today(), eaten);
   a.render();
   if (a.st.scr === "today" && !a.st.checked) a.act("checkin");
 })();

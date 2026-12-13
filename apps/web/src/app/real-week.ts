@@ -154,3 +154,27 @@ export function weekShopping(week: RealWeek): { vi: string; en: string; grams: n
     })
     .sort((a, b) => b.grams - a.grams);
 }
+
+export interface EatenMeal { meal: string; dishIds: string[]; kcal: number; protein: number; carbs: number; fiber: number }
+
+/** One saved entry per meal marked eaten: its dishes and totals, computed by the same code as the screen. */
+export function eatenMeals(day: RealDay | undefined, eaten: readonly string[]): EatenMeal[] {
+  if (!day) return [];
+  return day.meals
+    .filter((m) => eaten.includes(m.meal))
+    .map((m) => {
+      const t = eatenTotals({ ...day, meals: [m] }, [m.meal]);
+      return { meal: m.meal, dishIds: m.items.map((i) => i.id), kcal: t.k, protein: t.p, carbs: t.c, fiber: t.f };
+    });
+}
+
+/** Meals saved earlier today that still match today's menu dish for dish, so they can show as eaten again. */
+export function stillEaten(day: RealDay | undefined, saved: readonly EatenMeal[]): string[] {
+  if (!day) return [];
+  return saved
+    .filter((s) => {
+      const m = day.meals.find((x) => x.meal === s.meal);
+      return !!m && m.items.map((i) => i.id).join() === s.dishIds.join();
+    })
+    .map((s) => s.meal);
+}

@@ -4,6 +4,7 @@
  * weight are never sent from here.
  */
 import { computeTargets, TargetError, type Activity, type Goal } from "@hara/core";
+import type { EatenMeal } from "./real-week";
 
 /** Profile as the app screens keep it (prototype shape). */
 export interface ScreenProfile {
@@ -145,6 +146,26 @@ export async function deleteWeighIn(day: string, f: Fetch = fetch): Promise<bool
   return !!r && r.status === 204;
 }
 
+// Meals marked eaten are health data too: same consent, same encryption.
+export interface MealDay { day: string; meals: EatenMeal[] }
+
+export async function saveMeals(day: string, meals: readonly EatenMeal[], f: Fetch = fetch): Promise<boolean> {
+  const r = await f(`/api/v1/me/meals/${day}`, { method: "PUT", headers: json, credentials: "same-origin", body: JSON.stringify({ meals }) }).catch(() => null);
+  return !!r && r.status === 204;
+}
+
+export async function loadMeals(from: string, to: string, f: Fetch = fetch): Promise<MealDay[] | null> {
+  const r = await f(`/api/v1/me/meals?from=${from}&to=${to}`, { credentials: "same-origin" }).catch(() => null);
+  if (!r?.ok) return null;
+  const body = (await r.json().catch(() => null)) as { days?: MealDay[] } | null;
+  return body?.days ?? null;
+}
+
+export async function deleteMeals(f: Fetch = fetch): Promise<boolean> {
+  const r = await f("/api/v1/me/meals", { method: "DELETE", credentials: "same-origin" }).catch(() => null);
+  return !!r && r.status === 204;
+}
+
 /**
  * One value per day for the last `days` days, oldest first, for the trend chart. Days without a
  * weigh-in carry the last known weight forward; days before the first weigh-in are left out.
@@ -170,5 +191,6 @@ export async function withdrawAndDelete(f: typeof fetch = fetch, now = new Date(
   const list = await loadWeighIns(localDay(new Date(now.getTime() - 366 * 86_400_000)), localDay(now), f);
   if (!list) return false;
   for (const w of list) if (!(await deleteWeighIn(w.day, f))) return false;
+  if (!(await deleteMeals(f))) return false;
   return setHealthConsent(false, f);
 }

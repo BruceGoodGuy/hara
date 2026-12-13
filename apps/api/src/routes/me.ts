@@ -159,6 +159,65 @@ me.delete("/weigh-ins/:day", sameOrigin, async (c) => {
   return c.body(null, 204);
 });
 
+// ---------- meals eaten (hara-health, encrypted) ----------
+
+const MEAL_FIELD = "meal_day.v1";
+const Num = (max: number) => z.number().min(0).max(max);
+const MealDay = z.strictObject({
+  meals: z.array(z.strictObject({
+    meal: z.enum(["breakfast", "lunch", "dinner", "snack"]),
+    dishIds: z.array(z.string().regex(/^[a-z0-9_-]{1,64}$/)).max(8),
+    kcal: Num(5000), protein: Num(400), carbs: Num(800), fiber: Num(200),
+  })).max(4).refine((m) => new Set(m.map((x) => x.meal)).size === m.length, "one entry per meal"),
+});
+
+me.put("/meals/:day", sameOrigin, async (c) => {
+  const day = IsoDay.safeParse(c.req.param("day"));
+  const body = MealDay.safeParse(await readJson(c));
+  if (!day.success || !body.success) return invalid(c, body.error);
+  const t = Date.parse(`${day.data}T00:00:00Z`);
+  if (t > Date.now() + DAY_MS || t < Date.UTC(2000, 0, 1)) return problem(c, 422, "validation_failed", "Day is out of range", "day");
+  const h = await health(c);
+  if (!h) return problem(c, 403, "consent_required", "Turn on health data consent to save or see meals");
+  if (body.data.meals.length === 0) {
+    await h.db.run("DELETE FROM meal_days WHERE user_id = ?1 AND day = ?2", day.data);
+  } else {
+    const value = await encryptField((await h.dek(true))!, h.userId, MEAL_FIELD, JSON.stringify(body.data));
+    await h.db.run(
+      "INSERT INTO meal_days (id, user_id, day, value_enc) VALUES (?2, ?1, ?3, ?4) ON CONFLICT (user_id, day) DO UPDATE SET value_enc = ?4 WHERE meal_days.user_id = ?1",
+      randomToken(16), day.data, value,
+    );
+  }
+  await audit(c, "health.meals.saved", { type: "user", id: h.userId });
+  return c.body(null, 204);
+});
+
+me.get("/meals", async (c) => {
+  const q = z.object({ from: IsoDay, to: IsoDay }).safeParse(c.req.query());
+  if (!q.success) return invalid(c, q.error);
+  const { from, to } = q.data;
+  if (from > to || Date.parse(to) - Date.parse(from) > 366 * DAY_MS) return problem(c, 422, "validation_failed", "Range must be 1 to 367 days", "from,to");
+  const h = await health(c);
+  if (!h) return problem(c, 403, "consent_required", "Turn on health data consent to save or see meals");
+  const key = await h.dek(false);
+  if (!key) return c.json({ days: [] });
+  const rows = await h.db.all<{ day: string; value_enc: string }>(
+    "SELECT day, value_enc FROM meal_days WHERE user_id = ?1 AND day BETWEEN ?2 AND ?3 ORDER BY day",
+    from, to,
+  );
+  const days = await Promise.all(rows.map(async (r) => ({ day: r.day, ...(JSON.parse(await decryptField(key, h.userId, MEAL_FIELD, r.value_enc)) as object) })));
+  return c.json({ days });
+});
+
+// Deleting needs no consent: people can always remove their own health data.
+me.delete("/meals", sameOrigin, async (c) => {
+  if (!c.env.HEALTH_DB) throw new NotConfiguredError("HEALTH_DB");
+  const userId = c.get("userId")!;
+  await forUser(c.env.HEALTH_DB, userId).run("DELETE FROM meal_days WHERE user_id = ?1");
+  await audit(c, "health.meals.deleted", { type: "user", id: userId });
+  return c.body(null, 204);
+});
+
 // ---------- weekly menu (read) ----------
 
 me.get("/plans/:weekStart", async (c) => {
