@@ -87,6 +87,11 @@ const strings = JSON.stringify(pick(L, "calc."));
           dl.append(dt, dd);
         }
         out.append(dl);
+        const go = document.createElement("a");
+        go.className = "btn bco full after";
+        go.href = `/app/tuan?kcal=${Math.round(x.kcal)}&protein=${Math.round(x.proteinG)}`;
+        go.textContent = s["calc.toMenu"] ?? "";
+        out.append(go);
         const notes = [x.floorApplied && "calc.note.floor", x.warnings.includes("carbs_below_5g_per_kg") && "calc.note.carbs"];
         for (const n of notes) {
           if (!n) continue;

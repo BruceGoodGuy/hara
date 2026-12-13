@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { testD1 } from "@hara/db/testing";
-import { dishes, ingredients } from "../src/index";
+import { planWeek } from "@hara/core";
+import { dishes, ingredients, menuDishes } from "../src/index";
 import { librarySeedSql } from "../src/seed";
 
 describe("dish library", () => {
@@ -68,5 +69,19 @@ describe("librarySeedSql", () => {
     db.raw.exec(librarySeedSql(1));
     db.raw.exec(librarySeedSql(2));
     expect((db.raw.prepare("SELECT COUNT(*) AS n FROM recipes").get() as { n: number }).n).toBe(dishes.length);
+  });
+});
+
+describe("weekly menu from the library", () => {
+  it("lands most days within target across common targets and all conditions", () => {
+    for (const [kcal, protein_g] of [[1500, 100], [2000, 140], [2800, 170]] as const) {
+      for (const conditions of [[], ["hypertension", "diabetes", "gout"]] as const) {
+        let ok = 0;
+        for (let seed = 1; seed <= 5; seed++) {
+          ok += planWeek({ dishes: menuDishes, target: { kcal, protein_g }, conditions: [...conditions], seed }).days.filter((d) => d.withinTarget).length;
+        }
+        expect(ok, `${kcal}/${protein_g}/${conditions.length}`).toBeGreaterThanOrEqual(32); // 90% of 35 days
+      }
+    }
   });
 });

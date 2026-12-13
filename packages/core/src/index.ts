@@ -8,3 +8,4 @@ export * from "./adaptive";
 export * from "./portions";
 export * from "./quota";
 export * from "./recipes";
+export * from "./menu";

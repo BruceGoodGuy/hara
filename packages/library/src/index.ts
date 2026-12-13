@@ -1,4 +1,4 @@
-import { recipeNutrition, type IngredientLine, type RecipeNutrition } from "@hara/core";
+import { recipeNutrition, type IngredientLine, type MenuDish, type RecipeNutrition } from "@hara/core";
 import { dishRows, type DishKind } from "./dishes";
 import { ingredients, type Ingredient } from "./ingredients";
 
@@ -52,3 +52,12 @@ export const dishes: LibraryDish[] = dishRows.map(([id, title, kind, meals, minu
   };
 });
 
+
+/** Library dishes in the shape the weekly menu planner (`@hara/core` planWeek) takes. */
+export const menuDishes: MenuDish[] = dishes.map((d) => ({
+  id: d.id,
+  kind: d.kind,
+  meals: d.meals,
+  perServing: d.nutrition,
+  flags: d.nutrition.flags,
+}));
