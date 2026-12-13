@@ -27,7 +27,7 @@ Risk: medium (adds health-related flags; no user health data touched). Needs Gat
 
 ## Known limits
 - Ingredient values were entered by AI, then checked by the owner with the import script against the
-  official SR Legacy CSV: 91 verified, 10 still provisional until their USDA entry is matched.
+  official SR Legacy CSV: 95 verified, 6 still provisional until their USDA entry is matched.
 - Broths made from bones are not counted; phở/bún bowls read slightly low.
 - Recipe steps are empty for now; dish images and steps come later.
 

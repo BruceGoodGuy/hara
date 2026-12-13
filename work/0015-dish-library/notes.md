@@ -11,3 +11,7 @@
 - 2026-12-13: Owner ran import:usda on SR Legacy CSV 2018-04. 91 of 101 matched: 86 within 2%, 5 replaced
   (pork_lean, pork_ground, chicken_thigh, tofu, tofu_fried). 10 not found under their description stay
   provisional (UNVERIFIED in ingredients.ts). Script now accepts a unique prefix match and lists candidates.
+- 2026-12-13: Second run: beef_ground, rice_brown_cooked, sweet_potato, egg_noodle matched (egg noodle sodium
+  5 -> 165, salted variant). 95 verified. 6 still provisional (beef_lean, beef_brisket, chicken_breast,
+  sticky_rice_cooked, rice_noodle, water_spinach); descriptions corrected to likely SR names. Owner: MVP for
+  friends' testing, no need for more runs now.

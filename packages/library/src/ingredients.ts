@@ -5,7 +5,7 @@ import type { IngredientTag } from "@hara/core";
  * exact description (public domain, CC0). Values were entered by AI, then checked with
  * scripts/import-usda.ts against the official SR Legacy CSV (2018-04) on 2026-12-13:
  * rows within 2% were kept, rows outside were replaced by the official values.
- * Ingredients in UNVERIFIED were not found under their description and stay provisional.
+ * Ingredients in UNVERIFIED are not matched yet and stay provisional (fine for the MVP test).
  */
 export interface Ingredient {
   id: string;
@@ -24,7 +24,9 @@ export interface Ingredient {
 
 type Row = [id: string, vi: string, en: string, usda: string, kcal: number, p: number, c: number, f: number, fiber: number, sodiumMg: number, tags?: IngredientTag[]];
 
-const UNVERIFIED = new Set(["beef_lean", "beef_brisket", "beef_ground", "chicken_breast", "rice_brown_cooked", "sticky_rice_cooked", "rice_noodle", "egg_noodle", "sweet_potato", "water_spinach"]);
+// Not yet matched to an SR Legacy row by the check script; values stay provisional.
+// Descriptions were corrected after the second run; the next run should confirm them.
+const UNVERIFIED = new Set(["beef_lean", "beef_brisket", "chicken_breast", "sticky_rice_cooked", "rice_noodle", "water_spinach"]);
 
 const rows: Row[] = [
   ["pork_lean", "Thịt nạc heo", "Pork, lean", "Pork, fresh, loin, whole, separable lean only, raw", 143, 21.4, 0, 5.7, 0, 52],
@@ -34,9 +36,9 @@ const rows: Row[] = [
   ["pork_trotter", "Giò heo", "Pork feet", "Pork, fresh, variety meats and by-products, feet, raw", 212, 23.2, 0, 12.6, 0, 132],
   ["pork_liver", "Gan heo", "Pork liver", "Pork, fresh, variety meats and by-products, liver, raw", 134, 21.4, 2.5, 3.7, 0, 87, ["purine_avoid"]],
   ["beef_lean", "Thịt bò nạc", "Beef, lean", "Beef, round, top round, separable lean only, trimmed to 0\" fat, choice, raw", 125, 22.5, 0, 3.6, 0, 60],
-  ["beef_brisket", "Nạm bò", "Beef brisket", "Beef, brisket, flat half, separable lean and fat, trimmed to 0\" fat, all grades, raw", 182, 20.7, 0, 10.4, 0, 71],
+  ["beef_brisket", "Nạm bò", "Beef brisket", "Beef, brisket, whole, separable lean and fat, trimmed to 1/8\" fat, all grades, raw", 182, 20.7, 0, 10.4, 0, 71],
   ["beef_ground", "Bò xay", "Ground beef", "Beef, ground, 85% lean meat / 15% fat, raw", 215, 18.6, 0, 15, 0, 66],
-  ["chicken_breast", "Ức gà", "Chicken breast", "Chicken, broilers or fryers, breast, meat only, raw", 120, 22.5, 0, 2.6, 0, 45],
+  ["chicken_breast", "Ức gà", "Chicken breast", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw", 120, 22.5, 0, 2.6, 0, 45],
   ["chicken_thigh", "Đùi gà", "Chicken thigh", "Chicken, broilers or fryers, thigh, meat and skin, raw", 221, 16.52, 0.25, 16.61, 0, 81],
   ["chicken_whole", "Thịt gà (cả da)", "Chicken, meat and skin", "Chicken, broilers or fryers, meat and skin, raw", 215, 18.6, 0, 15.1, 0, 70],
   ["duck", "Thịt vịt", "Duck", "Duck, domesticated, meat and skin, raw", 404, 11.5, 0, 39.3, 0, 63],
@@ -61,9 +63,9 @@ const rows: Row[] = [
   ["honey", "Mật ong", "Honey", "Honey", 304, 0.3, 82.4, 0, 0.2, 4, ["free_sugar"]],
   ["rice_cooked", "Cơm trắng", "Cooked white rice", "Rice, white, long-grain, regular, enriched, cooked", 130, 2.7, 28.2, 0.3, 0.4, 1],
   ["rice_brown_cooked", "Cơm gạo lứt", "Cooked brown rice", "Rice, brown, long-grain, cooked", 123, 2.7, 25.6, 1, 1.6, 4],
-  ["sticky_rice_cooked", "Xôi nếp (chín)", "Cooked glutinous rice", "Rice, white, glutinous, cooked", 97, 2, 21.1, 0.2, 1, 5],
-  ["rice_noodle", "Bún, bánh phở (chín)", "Cooked rice noodles", "Noodles, rice, cooked", 108, 1.8, 24, 0.2, 1, 19],
-  ["egg_noodle", "Mì trứng (chín)", "Cooked egg noodles", "Noodles, egg, cooked, enriched", 138, 4.5, 25.2, 2.1, 1.2, 5],
+  ["sticky_rice_cooked", "Xôi nếp (chín)", "Cooked glutinous rice", "Rice, white, glutinous, unenriched, cooked", 97, 2, 21.1, 0.2, 1, 5],
+  ["rice_noodle", "Bún, bánh phở (chín)", "Cooked rice noodles", "Rice noodles, cooked", 108, 1.8, 24, 0.2, 1, 19],
+  ["egg_noodle", "Mì trứng (chín)", "Cooked egg noodles", "Noodles, egg, cooked, enriched, with added salt", 138, 4.54, 25.16, 2.07, 1.2, 165],
   ["glass_noodle", "Miến (khô)", "Dry glass noodles", "Noodles, chinese, cellophane or long rice (mung beans), dehydrated", 351, 0.2, 86.1, 0.1, 0.5, 10],
   ["bread", "Bánh mì", "Baguette", "Bread, french or vienna (includes sourdough)", 272, 10.8, 51.9, 2.4, 2.2, 602],
   ["rice_flour", "Bột gạo, bánh tráng", "Rice flour (also for rice paper)", "Rice flour, white, unenriched", 366, 6, 80.1, 1.4, 2.4, 0],
@@ -76,7 +78,7 @@ const rows: Row[] = [
   ["mung_bean", "Đậu xanh (hạt khô)", "Mung beans, dry", "Mung beans, mature seeds, raw", 347, 23.9, 62.6, 1.2, 16.3, 15],
   ["black_bean", "Đậu đen (hạt khô)", "Black beans, dry", "Beans, black, mature seeds, raw", 341, 21.6, 62.4, 1.4, 15.5, 5],
   ["peanut", "Đậu phộng", "Peanuts", "Peanuts, all types, raw", 567, 25.8, 16.1, 49.2, 8.5, 18],
-  ["water_spinach", "Rau muống", "Water spinach", "Swamp cabbage (skunk cabbage), raw", 19, 2.6, 3.1, 0.2, 2.1, 113],
+  ["water_spinach", "Rau muống", "Water spinach", "Swamp cabbage, (skunk cabbage), raw", 19, 2.6, 3.1, 0.2, 2.1, 113],
   ["bok_choy", "Cải thìa", "Bok choy", "Cabbage, chinese (pak-choi), raw", 13, 1.5, 2.2, 0.2, 1, 65],
   ["mustard_greens", "Cải bẹ xanh", "Mustard greens", "Mustard greens, raw", 27, 2.9, 4.7, 0.4, 3.2, 20],
   ["cabbage", "Bắp cải", "Cabbage", "Cabbage, raw", 25, 1.3, 5.8, 0.1, 2.5, 18],
