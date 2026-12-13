@@ -7,3 +7,6 @@
 - 2026-12-13: feat/0023-dish-steps: AI-drafted Vietnamese steps for all 153 dishes (packages/library/src/steps.ts,
   "@N" = N-minute timer), shown on the recipe and in a new cooking mode (#rcook), labelled AI and unreviewed.
   The D1 seed now writes them to recipes.steps_json instead of '[]'.
+- 2026-12-13: feat/0024-today-tracking: Today's eaten kcal and macros come from planned meals the user ticks as
+  eaten plus quick logs, held in page memory only (nothing saved, nothing sent). The sample lunch card and sample
+  meal rows are hidden while a real week exists.
