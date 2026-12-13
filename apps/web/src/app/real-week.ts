@@ -14,6 +14,8 @@ export interface RealItem {
   portion: number;
   kcal: number;
   protein: number;
+  carbs: number;
+  fiber: number;
   /** Eaten from last night's cooking. */
   leftover: boolean;
   /** Servings to cook now (tonight plus tomorrow's lunch when cooking once). */
@@ -53,6 +55,8 @@ export function realWeek(kcal: number, protein: number, seed: number, conditions
             portion: it.portion,
             kcal: it.macros.kcal,
             protein: it.macros.protein_g,
+            carbs: it.macros.carbs_g,
+            fiber: Math.round((byId.get(it.dishId)?.nutrition.fiber_g ?? 0) * it.portion * 10) / 10,
             leftover: !!it.leftover,
             ...(it.cookServings !== undefined ? { cookServings: it.cookServings } : {}),
           })),
@@ -63,6 +67,21 @@ export function realWeek(kcal: number, protein: number, seed: number, conditions
     if (e instanceof MenuError || e instanceof RangeError) return null;
     throw e;
   }
+}
+
+/** Totals of the meals marked eaten. Whole grams and kcal, as the app shows them. */
+export function eatenTotals(day: RealDay | undefined, eaten: readonly string[]): { k: number; p: number; c: number; f: number } {
+  const t = { k: 0, p: 0, c: 0, f: 0 };
+  if (!day) return t;
+  for (const m of day.meals)
+    if (eaten.includes(m.meal))
+      for (const it of m.items) {
+        t.k += it.kcal;
+        t.p += it.protein;
+        t.c += it.carbs;
+        t.f += it.fiber;
+      }
+  return { k: Math.round(t.k), p: Math.round(t.p), c: Math.round(t.c), f: Math.round(t.f) };
 }
 
 /** The dish's main item of a day: dinner's first dish, else lunch's, else the first dish. */

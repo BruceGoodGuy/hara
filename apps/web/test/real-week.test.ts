@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { conditionsFromMed, dishIngredientsEn, headline, realRecipe, realWeek, weekShopping } from "../src/app/real-week";
+import { conditionsFromMed, dishIngredientsEn, eatenTotals, headline, realRecipe, realWeek, weekShopping } from "../src/app/real-week";
 
 describe("app real week", () => {
   it("builds seven days from the library and the same seed gives the same week", () => {
@@ -51,6 +51,20 @@ describe("app real week", () => {
     expect(shop.length).toBeGreaterThan(5);
     expect(shop.every((l) => l.grams > 0 && l.vi && l.en)).toBe(true);
     for (let i = 1; i < shop.length; i++) expect(shop[i - 1]!.grams).toBeGreaterThanOrEqual(shop[i]!.grams);
+  });
+
+  it("totals only the meals marked eaten", () => {
+    const day = realWeek(2080, 128, 5)!.days[2]!;
+    expect(eatenTotals(day, [])).toEqual({ k: 0, p: 0, c: 0, f: 0 });
+    expect(eatenTotals(undefined, ["lunch"])).toEqual({ k: 0, p: 0, c: 0, f: 0 });
+    const all = eatenTotals(day, day.meals.map((m) => m.meal));
+    expect(Math.abs(all.k - day.kcal)).toBeLessThanOrEqual(1);
+    expect(Math.abs(all.p - day.protein)).toBeLessThanOrEqual(1);
+    const lunch = eatenTotals(day, ["lunch"]);
+    expect(lunch.k).toBeGreaterThan(0);
+    expect(lunch.k).toBeLessThan(all.k);
+    expect(all.c).toBeGreaterThan(0);
+    expect(all.f).toBeGreaterThan(0);
   });
 
   it("talks to no server and stores nothing", () => {
