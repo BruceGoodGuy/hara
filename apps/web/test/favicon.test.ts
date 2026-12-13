@@ -9,7 +9,11 @@ describe("favicon", () => {
     expect(existsSync(at("public/favicon.svg"))).toBe(true);
   });
 
-  it.each(readdirSync(at("src/pages")).filter((f) => f.endsWith(".astro")))("%s links it", (page) => {
-    expect(readFileSync(at(`src/pages/${page}`), "utf8")).toContain('<link rel="icon" href="/favicon.svg"');
+  it("is linked from the shared layout", () => {
+    expect(readFileSync(at("src/layouts/Base.astro"), "utf8")).toContain('<link rel="icon" href="/favicon.svg"');
+  });
+
+  it.each(readdirSync(at("src/pages")).filter((f) => f.endsWith(".astro")))("%s uses the shared layout", (page) => {
+    expect(readFileSync(at(`src/pages/${page}`), "utf8")).toContain('import Base from "../layouts/Base.astro"');
   });
 });

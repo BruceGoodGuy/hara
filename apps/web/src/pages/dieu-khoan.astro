@@ -3,26 +3,21 @@
 // it is an unreviewed draft, so the page stays noindex and shows a draft banner until a
 // lawyer has reviewed it.
 import { Content } from "../content/legal/dieu-khoan.md";
+import Base from "../layouts/Base.astro";
 import { t } from "../i18n";
 
 const L = "vi" as const;
 const title = `${t(L, "legal.terms.title")} — Hara`;
 ---
-<html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="robots" content="noindex" />
-    <link rel="canonical" href={new URL("/dieu-khoan", Astro.site)} />
-  </head>
-  <body>
-    <main>
-      <p role="note"><strong>{t(L, "legal.draft")}</strong></p>
-      <h1>{t(L, "legal.terms.title")}</h1>
+<Base title={title} path="/dieu-khoan" noindex>
+  <div class="wrap prose-wrap">
+    <p class="note top" role="note"><strong>{t(L, "legal.draft")}</strong></p>
+    <div class="page-h">
+      <h1 class="h1">{t(L, "legal.terms.title")}</h1>
+    </div>
+    <div class="prose">
       <Content />
-      <p><a href="/dang-nhap">{t(L, "legal.back")}</a></p>
-    </main>
-  </body>
-</html>
+    </div>
+    <p class="after"><a class="btn bline" href="/dang-nhap">{t(L, "legal.back")}</a></p>
+  </div>
+</Base>

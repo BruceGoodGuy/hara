@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
-    "astro": "^7.4.14",
-    "@hara/core": "workspace:*"
+    "@fontsource-variable/inter-tight": "5.3.0",
+    "@fontsource/barlow-condensed": "5.3.0",
+    "@hara/core": "workspace:*",
+    "astro": "^7.4.14"
   }
 }

@@ -2,6 +2,7 @@
 // Sign-in page: email magic link or Google. Prerendered; the form posts JSON to the API
 // on the same origin. Turnstile runs only when PUBLIC_TURNSTILE_SITE_KEY is set; without it
 // (local development) the API skips the check, and everywhere else it fails closed.
+import Base from "../layouts/Base.astro";
 import { pick, t } from "../i18n";
 
 const L = "vi" as const;
@@ -9,35 +10,30 @@ const title = t(L, "signin.title");
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
 const strings = JSON.stringify(pick(L, "signin."));
 ---
-<html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={t(L, "signin.description")} />
-    <meta name="robots" content="noindex" />
-    {siteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
-  </head>
-  <body>
-    <main>
-      <h1>{title}</h1>
-      <p>{t(L, "signin.description")}</p>
-      <form id="signin" data-strings={strings} novalidate>
-        <label>{t(L, "signin.email")} <input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
-        <label><input type="checkbox" name="age16" /> {t(L, "signin.age16")}</label>
-        <label>
+<Base title={title} description={t(L, "signin.description")} noindex nav={false}>
+  {siteKey && <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>}
+  <div class="wrap narrow">
+    <div class="page-h">
+      <h1 class="h1">{title}</h1>
+      <p class="lead">{t(L, "signin.description")}</p>
+    </div>
+    <div class="card form-card">
+      <form id="signin" class="form" data-strings={strings} novalidate>
+        <label class="field">{t(L, "signin.email")} <input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+        <label class="check"><input type="checkbox" name="age16" /> <span>{t(L, "signin.age16")}</span></label>
+        <label class="check">
           <input type="checkbox" name="terms" />
-          {t(L, "signin.terms.before")}<a href="/dieu-khoan">{t(L, "signin.terms.link")}</a>{t(L, "signin.terms.and")}<a href="/quyen-rieng-tu">{t(L, "signin.privacy.link")}</a>
+          <span>{t(L, "signin.terms.before")}<a href="/dieu-khoan">{t(L, "signin.terms.link")}</a>{t(L, "signin.terms.and")}<a href="/quyen-rieng-tu">{t(L, "signin.privacy.link")}</a></span>
         </label>
         {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
-        <button type="submit">{t(L, "signin.submit")}</button>
+        <button class="btn bco full" type="submit">{t(L, "signin.submit")}</button>
       </form>
-      <p>{t(L, "signin.or")}</p>
-      <p><a id="google" href="/api/v1/auth/google">{t(L, "signin.google")}</a></p>
-      <p id="message" role="status" aria-live="polite"></p>
-      <p><small>{t(L, "signin.note")}</small></p>
-    </main>
+      <p class="or">{t(L, "signin.or")}</p>
+      <p><a class="btn bline full" id="google" href="/api/v1/auth/google">{t(L, "signin.google")}</a></p>
+      <p id="message" class="msg" role="status" aria-live="polite"></p>
+    </div>
+    <p class="muted after">{t(L, "signin.note")}</p>
+  </div>
     <script>
       import { googleUrl, linkRequestBody, messageForRedirect, messageForResponse, validate } from "../lib/signin";
 
@@ -90,5 +86,4 @@ const strings = JSON.stringify(pick(L, "signin."));
         }
       });
     </script>
-  </body>
-</html>
+</Base>

@@ -1,0 +1,60 @@
+---
+// Shared layout for public pages: head, header with the approved logo, footer.
+// Fonts are self-hosted (bundled under /_astro), so the CSP's default-src 'self' covers them.
+import "@fontsource-variable/inter-tight/wght.css";
+import "@fontsource/barlow-condensed/600.css";
+import "../styles/global.css";
+import Logo from "../components/Logo.astro";
+import { t, type Locale } from "../i18n";
+
+interface Props {
+  title: string;
+  description?: string;
+  path?: string;
+  noindex?: boolean;
+  og?: boolean;
+  nav?: boolean;
+}
+const L: Locale = "vi";
+const { title, description, path, noindex = false, og = false, nav = true } = Astro.props;
+---
+<html lang={L}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f1f2ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1012" media="(prefers-color-scheme: dark)" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    {path && <link rel="canonical" href={new URL(path, Astro.site)} />}
+    {og && <meta property="og:title" content={title} />}
+    {og && description && <meta property="og:description" content={description} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-h">
+      <div class="wrap">
+        <a class="brand" href="/"><Logo size={32} />Hara</a>
+        {nav && (
+          <nav aria-label="Hara">
+            <a href="/tinh-calo">{t(L, "nav.calc.short")}</a>
+            <a class="btn sm binv" href="/dang-nhap">{t(L, "nav.signin")}</a>
+          </nav>
+        )}
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-f">
+      <div class="wrap">
+        <span class="grow">{t(L, "footer.tagline")}</span>
+        <a href="/tinh-calo">{t(L, "nav.calc.short")}</a>
+        <a href="/dieu-khoan">{t(L, "legal.terms.title")}</a>
+        <a href="/quyen-rieng-tu">{t(L, "legal.privacy.title")}</a>
+      </div>
+    </footer>
+  </body>
+</html>
