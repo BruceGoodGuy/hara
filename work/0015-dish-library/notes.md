@@ -15,3 +15,6 @@
   5 -> 165, salted variant). 95 verified. 6 still provisional (beef_lean, beef_brisket, chicken_breast,
   sticky_rice_cooked, rice_noodle, water_spinach); descriptions corrected to likely SR names. Owner: MVP for
   friends' testing, no need for more runs now.
+- 2026-12-13: Owner does not accept provisional values. Brisket set to the flat-half lean-only entry the owner's
+  run listed. import-usda now prints every SR entry matching keywords for the 6 unconfirmed ingredients, with
+  values, so one more run settles them. Any ingredient USDA truly lacks gets dropped or its dishes changed.

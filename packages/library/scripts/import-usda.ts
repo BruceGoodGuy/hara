@@ -6,6 +6,8 @@
  *
  * Prints one line per ingredient: the official values and any field that differs by
  * more than 2%. Update src/ingredients.ts from the output, then mark checked rows verified.
+ * For ingredients in SEARCH it also prints every SR entry that contains all the keywords,
+ * with its values, so the right entry can be picked from one run.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,6 +32,16 @@ function* rows(path: string): Generator<string[]> {
   }
   if (cell || row.length) { row.push(cell); yield row; }
 }
+
+// Ingredients whose SR description is not confirmed yet: keywords (case-insensitive substrings).
+const SEARCH: Record<string, string[]> = {
+  beef_lean: ["beef, round", "lean only", "raw"],
+  beef_brisket: ["beef, brisket", "raw"],
+  chicken_breast: ["chicken", "breast", "meat only", "raw"],
+  sticky_rice_cooked: ["glutinous"],
+  rice_noodle: ["rice noodles"],
+  water_spinach: ["swamp cabbage"],
+};
 
 const dir = process.argv[2];
 if (!dir) throw new Error("Usage: node scripts/import-usda.ts <sr-legacy-csv-folder>");
@@ -63,12 +75,23 @@ for (const i of ingredients) {
   suggestions.set(i.id, allDescriptions.filter((d) => key.every((w) => d.toLowerCase().includes(w))).slice(0, 6));
 }
 
+const searchHits = new Map<string, string[]>();
+const searchFdc = new Set<string>();
+for (const [id, keys] of Object.entries(SEARCH)) {
+  const hits = allDescriptions.filter((d) => keys.every((k) => d.toLowerCase().includes(k)));
+  searchHits.set(id, hits);
+  for (const d of hits) searchFdc.add(descToFdc.get(d) ?? "");
+}
+const searchValues = new Map<string, Partial<Record<Field, number>>>();
+
 const byNutrient = new Map<string, Field>(Object.entries(NUTRIENTS).map(([field, nid]) => [nid, field as Field]));
 const official = new Map<string, Partial<Record<Field, number>>>();
 for (const [, fdcId, nutrientId, amount] of rows(join(dir, "food_nutrient.csv"))) {
-  const id = fdcId && fdcToId.get(fdcId);
   const field = nutrientId && byNutrient.get(nutrientId);
-  if (!id || !field) continue;
+  if (!fdcId || !field) continue;
+  if (searchFdc.has(fdcId)) searchValues.set(fdcId, { ...searchValues.get(fdcId), [field]: Number(amount) });
+  const id = fdcToId.get(fdcId);
+  if (!id) continue;
   official.set(id, { ...official.get(id), [field]: Number(amount) });
 }
 
@@ -85,4 +108,9 @@ for (const i of ingredients) {
     .filter((f) => o[f] !== undefined && Math.abs((o[f] ?? 0) - i[f]) > Math.max(0.1, Math.abs(o[f] ?? 0) * 0.02))
     .map((f) => `${f} ${i[f]} -> ${o[f]}`);
   console.log(`${i.id}: ${JSON.stringify(o)}${diffs.length ? "  DIFF " + diffs.join(", ") : "  ok"}`);
+}
+
+for (const [id, hits] of searchHits) {
+  console.log(`\nSEARCH ${id} [${SEARCH[id]?.join(" + ")}]: ${hits.length} entries`);
+  for (const d of hits) console.log(`    ${d}: ${JSON.stringify(searchValues.get(descToFdc.get(d) ?? ""))}`);
 }

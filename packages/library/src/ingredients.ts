@@ -36,7 +36,7 @@ const rows: Row[] = [
   ["pork_trotter", "Giò heo", "Pork feet", "Pork, fresh, variety meats and by-products, feet, raw", 212, 23.2, 0, 12.6, 0, 132],
   ["pork_liver", "Gan heo", "Pork liver", "Pork, fresh, variety meats and by-products, liver, raw", 134, 21.4, 2.5, 3.7, 0, 87, ["purine_avoid"]],
   ["beef_lean", "Thịt bò nạc", "Beef, lean", "Beef, round, top round, separable lean only, trimmed to 0\" fat, choice, raw", 125, 22.5, 0, 3.6, 0, 60],
-  ["beef_brisket", "Nạm bò", "Beef brisket", "Beef, brisket, whole, separable lean and fat, trimmed to 1/8\" fat, all grades, raw", 182, 20.7, 0, 10.4, 0, 71],
+  ["beef_brisket", "Nạm bò", "Beef brisket", "Beef, brisket, flat half, boneless separable lean only, trimmed to 0\" fat, all grades, raw", 182, 20.7, 0, 10.4, 0, 71],
   ["beef_ground", "Bò xay", "Ground beef", "Beef, ground, 85% lean meat / 15% fat, raw", 215, 18.6, 0, 15, 0, 66],
   ["chicken_breast", "Ức gà", "Chicken breast", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw", 120, 22.5, 0, 2.6, 0, 45],
   ["chicken_thigh", "Đùi gà", "Chicken thigh", "Chicken, broilers or fryers, thigh, meat and skin, raw", 221, 16.52, 0.25, 16.61, 0, 81],
