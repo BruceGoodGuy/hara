@@ -1,0 +1,30 @@
+---
+// Health data: see whether weight saving is on, give or withdraw consent, delete saved weights.
+import Base from "../../layouts/Base.astro";
+import { t } from "../../i18n";
+
+const L = "vi" as const;
+const s = (k: string) => t(L, k);
+---
+<Base title={`${s("health.page.title")} — Hara`} description={s("health.page.lead")} path="/app/du-lieu" noindex>
+  <div class="wrap">
+    <div class="page-h">
+      <h1 class="h1">{s("health.page.title")}</h1>
+      <p class="lead">{s("health.page.lead")}</p>
+    </div>
+    <div class="card form-card" id="health" data-on={s("health.page.on")} data-off={s("health.page.off")} data-signin={s("health.page.signin")} data-done={s("health.page.done")} data-error={s("health.page.error")}>
+      <p id="hstate" aria-live="polite"></p>
+      <p id="hcount" hidden>{s("health.page.count")} <strong class="n"></strong></p>
+      <div class="form">
+        <button class="btn bco full" type="button" id="hgrant" hidden>{s("health.page.grant")}</button>
+        <button class="btn bline full" type="button" id="hrevoke" hidden>{s("health.page.revoke")}</button>
+      </div>
+      <p class="muted">{s("health.what")} {s("health.how")}</p>
+      <p class="note">{s("health.draft")}</p>
+      <p><a href="/app">{s("health.page.back")}</a></p>
+    </div>
+  </div>
+  <script>
+    import "../../app/health-page";
+  </script>
+</Base>

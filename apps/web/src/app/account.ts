@@ -71,7 +71,7 @@ export function screenTargets(p: ScreenProfile, weightKg: number, weightLossBloc
       // When a health answer rules out weight loss, show maintenance targets instead of an error.
       activity: activityOf(p.job, p.train), goal: weightLossBlocked ? "maintain" : (GOAL_TO_API[p.goal] ?? "maintain"),
     });
-    return { k: t.kcal, p: t.proteinG, c: t.carbsG, f: t.fiberG };
+    return { k: t.kcal, p: t.proteinG, c: t.carbsG, f: t.fiberG, m: t.maintenanceKcal };
   } catch (e) {
     if (e instanceof TargetError) return null;
     throw e;
@@ -98,4 +98,72 @@ export async function loadProfile(f: Fetch = fetch): Promise<ApiProfile | null> 
 export async function saveProfile(p: ApiProfile, f: Fetch = fetch): Promise<boolean> {
   const r = await f("/api/v1/me/profile", { method: "PUT", headers: json, credentials: "same-origin", body: JSON.stringify(p) }).catch(() => null);
   return !!r && r.status === 204;
+}
+
+// ---------- health data: consent and weigh-ins ----------
+// Weight is health data. It is sent only after the person agrees to the health_data consent,
+// and the API stores it encrypted with their own key (hara-health).
+
+export interface Me { healthConsent: boolean }
+
+export async function me(f: Fetch = fetch): Promise<Me | null> {
+  const r = await f("/api/v1/me", { credentials: "same-origin" }).catch(() => null);
+  if (!r?.ok) return null;
+  const body = (await r.json().catch(() => null)) as { consents?: Array<{ purpose: string }> } | null;
+  return { healthConsent: !!body?.consents?.some((c) => c.purpose === "health_data") };
+}
+
+export async function setHealthConsent(granted: boolean, f: Fetch = fetch): Promise<boolean> {
+  const r = await f("/api/v1/consents/health_data", { method: "PUT", headers: json, credentials: "same-origin", body: JSON.stringify({ granted }) }).catch(() => null);
+  return !!r?.ok;
+}
+
+/** The person's own calendar day, YYYY-MM-DD. */
+export const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+export async function saveWeighIn(day: string, kg: number, f: Fetch = fetch): Promise<boolean> {
+  const r = await f(`/api/v1/me/weigh-ins/${day}`, { method: "PUT", headers: json, credentials: "same-origin", body: JSON.stringify({ kg: Math.round(kg * 10) / 10 }) }).catch(() => null);
+  return !!r && r.status === 204;
+}
+
+export interface WeighIn { day: string; kg: number }
+
+export async function loadWeighIns(from: string, to: string, f: Fetch = fetch): Promise<WeighIn[] | null> {
+  const r = await f(`/api/v1/me/weigh-ins?from=${from}&to=${to}`, { credentials: "same-origin" }).catch(() => null);
+  if (!r?.ok) return null;
+  const body = (await r.json().catch(() => null)) as { weighIns?: WeighIn[] } | null;
+  return body?.weighIns ?? null;
+}
+
+export async function deleteWeighIn(day: string, f: Fetch = fetch): Promise<boolean> {
+  const r = await f(`/api/v1/me/weigh-ins/${day}`, { method: "DELETE", credentials: "same-origin" }).catch(() => null);
+  return !!r && r.status === 204;
+}
+
+/**
+ * One value per day for the last `days` days, oldest first, for the trend chart. Days without a
+ * weigh-in carry the last known weight forward; days before the first weigh-in are left out.
+ */
+export function dailySeries(list: readonly WeighIn[], today: string, days = 28): number[] {
+  const byDay = new Map(list.map((w) => [w.day, w.kg]));
+  const end = Date.parse(`${today}T00:00:00Z`);
+  const out: number[] = [];
+  let last: number | undefined;
+  for (const w of [...list].sort((a, b) => a.day.localeCompare(b.day))) {
+    if (Date.parse(`${w.day}T00:00:00Z`) < end - (days - 1) * 86_400_000) last = w.kg;
+  }
+  for (let i = days - 1; i >= 0; i--) {
+    const day = new Date(end - i * 86_400_000).toISOString().slice(0, 10);
+    last = byDay.get(day) ?? last;
+    if (last !== undefined) out.push(last);
+  }
+  return out;
+}
+
+/** Withdrawal deletes first (reading the list needs consent), then revokes. */
+export async function withdrawAndDelete(f: typeof fetch = fetch, now = new Date()): Promise<boolean> {
+  const list = await loadWeighIns(localDay(new Date(now.getTime() - 366 * 86_400_000)), localDay(now), f);
+  if (!list) return false;
+  for (const w of list) if (!(await deleteWeighIn(w.day, f))) return false;
+  return setHealthConsent(false, f);
 }
