@@ -1,4 +1,4 @@
-# 0019 — Weekly menu
+# 0020 — Weekly menu
 
 - A person enters daily calories and protein (or comes from the calculator) and gets 7 days of meals.
 - Each day lands within 5% of the calorie target with at least 95% of the protein target, using

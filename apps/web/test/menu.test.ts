@@ -42,8 +42,9 @@ describe("weekly menu page logic", () => {
   });
 
   it("keeps health conditions on the device: the page sends and stores nothing", () => {
-    const page = readFileSync(fileURLToPath(new URL("../src/pages/app.astro", import.meta.url)), "utf8");
+    const page = readFileSync(fileURLToPath(new URL("../src/pages/app/tuan.astro", import.meta.url)), "utf8");
     const lib = readFileSync(fileURLToPath(new URL("../src/lib/menu.ts", import.meta.url)), "utf8");
+    expect(page).toContain(`import Base from "../../layouts/Base.astro"`);
     for (const src of [page, lib]) expect(src).not.toMatch(/fetch\(|localStorage|sessionStorage|sendBeacon|XMLHttpRequest/);
   });
 });

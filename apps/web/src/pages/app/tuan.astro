@@ -2,8 +2,8 @@
 // Weekly menu. Prerendered; the plan is built in the browser with the shared @hara/core
 // planner and the @hara/library dishes, so targets and health conditions never leave the
 // page. Sign-in lands here too; saving a week to the account comes with the plans API.
-import Base from "../layouts/Base.astro";
-import { pick, t } from "../i18n";
+import Base from "../../layouts/Base.astro";
+import { pick, t } from "../../i18n";
 
 const L = "vi" as const;
 const title = `${t(L, "menu.title")} — Hara`;
@@ -11,7 +11,7 @@ const description = t(L, "menu.description");
 const conditions = ["hypertension", "diabetes", "gout"] as const;
 const strings = JSON.stringify(pick(L, "menu."));
 ---
-<Base title={title} description={description} path="/app" noindex>
+<Base title={title} description={description} path="/app/tuan" noindex>
   <div class="wrap">
     <div class="page-h">
       <h1 class="h1">{t(L, "menu.title")}</h1>
@@ -45,7 +45,7 @@ const strings = JSON.stringify(pick(L, "menu."));
     <output id="week" class="week" for="menu" aria-live="polite"></output>
   </div>
   <script>
-    import { buildMenu, dishTitle, readMenuForm, shoppingLines, targetsFromQuery } from "../lib/menu";
+    import { buildMenu, dishTitle, readMenuForm, shoppingLines, targetsFromQuery } from "../../lib/menu";
 
     const form = document.querySelector<HTMLFormElement>("#menu")!;
     const again = document.querySelector<HTMLButtonElement>("#again")!;

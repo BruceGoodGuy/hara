@@ -1,6 +1,6 @@
-# 0019 — Thực đơn tuần
+# 0020 — Thực đơn tuần
 
-**Tóm tắt cho chủ dự án:** trang `/app` (đang 404, cũng là trang sau khi đăng nhập) lên thực đơn 7 ngày
+**Tóm tắt cho chủ dự án:** trang `/app/tuan` (tab Tuần) lên thực đơn 7 ngày
 từ 153 món trong kho, chia khẩu phần để mỗi ngày sát calo và đạm. Toàn bộ tính trên trình duyệt bằng
 `@hara/core`, không gọi API, không lưu gì. Lưu tuần vào tài khoản để làm sau, khi đăng nhập chạy.
 
@@ -13,7 +13,8 @@ Files
 - `packages/core/test/menu.test.ts` (new).
 - `packages/library/src/index.ts`: `menuDishes` adapter. `test/library.test.ts`: quality check on real dishes.
 - `apps/web/src/lib/menu.ts` (new): form reading, planner call, ingredient grams, calculator query.
-- `apps/web/src/pages/app.astro` (new): the page. `src/styles/global.css`: menu styles.
+- `apps/web/src/pages/app/tuan.astro` (new): the Week tab, standalone until 0019 app screens adds the app layout;
+  that work keeps `src/lib/menu.ts` and moves this page's render code into its screen. `/app` itself is built there. `src/styles/global.css`: menu styles.
 - `apps/web/src/pages/tinh-calo.astro`: button to the menu with the computed numbers.
 - `apps/web/src/layouts/Base.astro`: nav link. `src/i18n/{vi,en}.json`: strings.
 - `apps/web/package.json` + lockfile: workspace dependency `@hara/library` (no new third-party package).
