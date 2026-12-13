@@ -24,4 +24,7 @@ AI defaults to review (also in `menu.ts` header): meals B/L/D plus a snack from 
 lunch and dinner are one bowl or main + soup/side + rice; no repeat of a main within the week;
 8 candidate days tried, best kept.
 
+Amendment (2026-12-13, after 0019 app screens merged): `apps/web/src/app/hara-app.js` gets one row on the
+Tuần screen that opens `/app/tuan`. Replacing that screen's sample week with `planWeek()` is a later change.
+
 Out of scope: saving to D1 / plans API, shopping list for the week, swap one dish, cooking style filter.
