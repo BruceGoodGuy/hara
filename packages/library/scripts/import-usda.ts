@@ -35,8 +35,7 @@ function* rows(path: string): Generator<string[]> {
 
 // Ingredients whose SR description is not confirmed yet: keywords (case-insensitive substrings).
 const SEARCH: Record<string, string[]> = {
-  // "a|b" means either keyword.
-  water_spinach: ["swamp|skunk|convolvulus|kangkong|water spinach|ipomoea"],
+  // id: ["keyword", "a|b"] — "a|b" means either keyword. Empty: every ingredient is matched.
 };
 
 const dir = process.argv[2];

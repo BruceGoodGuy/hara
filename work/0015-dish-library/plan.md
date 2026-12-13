@@ -27,7 +27,7 @@ Risk: medium (adds health-related flags; no user health data touched). Needs Gat
 
 ## Known limits
 - Ingredient values were entered by AI, then checked by the owner with the import script against the
-  official SR Legacy CSV: 100 verified; water spinach not found in SR Legacy, owner to decide.
+  official SR Legacy CSV: all 101 now match one SR entry (water spinach is "Water convolvulus,raw").
 - Broths made from bones are not counted; phở/bún bowls read slightly low.
 - Recipe steps are empty for now; dish images and steps come later.
 

@@ -21,3 +21,4 @@
 - 2026-12-13: Third run: beef_lean (top round steak lean 0" all grades), beef_brisket (flat half lean 0" all grades),
   chicken_breast (no added solution), sticky rice, rice noodles set to exact SR values. 100/101 verified. Water spinach:
   'swamp cabbage' search found nothing; used by 4 dishes; owner to choose broader search, substitute or drop.
+- 2026-12-13: Wider search found water spinach as "Water convolvulus,raw". All 101 ingredients verified.

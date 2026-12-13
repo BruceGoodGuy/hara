@@ -24,9 +24,8 @@ export interface Ingredient {
 
 type Row = [id: string, vi: string, en: string, usda: string, kcal: number, p: number, c: number, f: number, fiber: number, sodiumMg: number, tags?: IngredientTag[]];
 
-// Not found in SR Legacy under any name tried; values are not verified. Owner decides
-// whether to search further, substitute or drop the dishes that use it.
-const UNVERIFIED = new Set(["water_spinach"]);
+// Every ingredient matches one SR Legacy entry. Add an id here if a new row is not checked yet.
+const UNVERIFIED = new Set<string>([]);
 
 const rows: Row[] = [
   ["pork_lean", "Thịt nạc heo", "Pork, lean", "Pork, fresh, loin, whole, separable lean only, raw", 143, 21.4, 0, 5.7, 0, 52],
@@ -78,7 +77,7 @@ const rows: Row[] = [
   ["mung_bean", "Đậu xanh (hạt khô)", "Mung beans, dry", "Mung beans, mature seeds, raw", 347, 23.9, 62.6, 1.2, 16.3, 15],
   ["black_bean", "Đậu đen (hạt khô)", "Black beans, dry", "Beans, black, mature seeds, raw", 341, 21.6, 62.4, 1.4, 15.5, 5],
   ["peanut", "Đậu phộng", "Peanuts", "Peanuts, all types, raw", 567, 25.8, 16.1, 49.2, 8.5, 18],
-  ["water_spinach", "Rau muống", "Water spinach", "Swamp cabbage, (skunk cabbage), raw", 19, 2.6, 3.1, 0.2, 2.1, 113],
+  ["water_spinach", "Rau muống", "Water spinach", "Water convolvulus,raw", 19, 2.6, 3.13, 0.2, 2.1, 113],
   ["bok_choy", "Cải thìa", "Bok choy", "Cabbage, chinese (pak-choi), raw", 13, 1.5, 2.2, 0.2, 1, 65],
   ["mustard_greens", "Cải bẹ xanh", "Mustard greens", "Mustard greens, raw", 27, 2.9, 4.7, 0.4, 3.2, 20],
   ["cabbage", "Bắp cải", "Cabbage", "Cabbage, raw", 25, 1.3, 5.8, 0.1, 2.5, 18],
