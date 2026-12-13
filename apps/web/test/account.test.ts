@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeTargets } from "@hara/core";
-import { activityOf, fromApi, loadProfile, saveProfile, screenTargets, signedIn, toApi, type ScreenProfile } from "../src/app/account";
+import { activityOf, dailySeries, fromApi, loadProfile, localDay, me, saveProfile, saveWeighIn, screenTargets, signedIn, toApi, withdrawAndDelete, type ScreenProfile } from "../src/app/account";
 
 const base: ScreenProfile = { age: 28, sex: "f", h: 160, w: 64, job: 0, train: 1, goal: "lose", lvl: 0, budget: 350000, avoid: ["ngò"], once: true };
 
@@ -35,7 +35,7 @@ describe("app account mapping", () => {
 
   it("shows targets from the shared calculation, never its own maths", () => {
     const t = computeTargets({ sex: "female", age: 28, heightCm: 160, weightKg: 64, activity: "sedentary_training", goal: "lose" });
-    expect(screenTargets(base, 64, false)).toEqual({ k: t.kcal, p: t.proteinG, c: t.carbsG, f: t.fiberG });
+    expect(screenTargets(base, 64, false)).toEqual({ k: t.kcal, p: t.proteinG, c: t.carbsG, f: t.fiberG, m: t.maintenanceKcal });
   });
 
   it("needs a weight, and shows maintenance when weight loss is ruled out", () => {
@@ -71,5 +71,67 @@ describe("app account calls", () => {
     expect(init?.method).toBe("PUT");
     expect(JSON.parse(String(init?.body))).not.toHaveProperty("weightKg");
     expect(await saveProfile(api, fake(422).f)).toBe(false);
+  });
+});
+
+describe("weigh-ins", () => {
+  it("draws one value per day, carrying the last weight forward", () => {
+    const list = [
+      { day: "2026-11-01", kg: 70 },
+      { day: "2026-12-10", kg: 69.4 },
+      { day: "2026-12-12", kg: 69 },
+    ];
+    const s = dailySeries(list, "2026-12-13", 5);
+    expect(s).toEqual([70, 69.4, 69.4, 69, 69]);
+    expect(dailySeries([{ day: "2026-12-12", kg: 69 }], "2026-12-13", 5)).toEqual([69, 69]);
+  });
+
+  it("uses the person's own calendar day", () => {
+    expect(localDay(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
+  });
+
+  const recorder = (answer: (url: string, init?: RequestInit) => Response) => {
+    const calls: string[] = [];
+    const f = (async (url: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? "GET"} ${url}${init?.body ? ` ${String(init.body)}` : ""}`);
+      return answer(url, init);
+    }) as unknown as typeof fetch;
+    return { f, calls };
+  };
+
+  it("sends only the rounded weight for the day", async () => {
+    const r = recorder(() => new Response(null, { status: 204 }));
+    expect(await saveWeighIn("2026-12-13", 69.44, r.f)).toBe(true);
+    expect(r.calls).toEqual(['PUT /api/v1/me/weigh-ins/2026-12-13 {"kg":69.4}']);
+  });
+
+  it("reads the health consent from the account", async () => {
+    const on = recorder(() => new Response(JSON.stringify({ consents: [{ purpose: "health_data" }] }), { status: 200 }));
+    expect(await me(on.f)).toEqual({ healthConsent: true });
+    const off = recorder(() => new Response(JSON.stringify({ consents: [] }), { status: 200 }));
+    expect(await me(off.f)).toEqual({ healthConsent: false });
+    expect(await me(recorder(() => new Response(null, { status: 401 })).f)).toBeNull();
+  });
+
+  it("withdrawing deletes every saved weight first, then revokes consent", async () => {
+    const r = recorder((url, init) =>
+      init?.method === "DELETE" ? new Response(null, { status: 204 })
+        : init?.method === "PUT" ? new Response("{}", { status: 200 })
+        : new Response(JSON.stringify({ weighIns: [{ day: "2026-12-12", kg: 69 }, { day: "2026-12-13", kg: 68.8 }] }), { status: 200 }));
+    expect(await withdrawAndDelete(r.f, new Date(2026, 11, 13))).toBe(true);
+    expect(r.calls).toEqual([
+      "GET /api/v1/me/weigh-ins?from=2025-12-12&to=2026-12-13",
+      "DELETE /api/v1/me/weigh-ins/2026-12-12",
+      "DELETE /api/v1/me/weigh-ins/2026-12-13",
+      'PUT /api/v1/consents/health_data {"granted":false}',
+    ]);
+  });
+
+  it("keeps consent when a delete fails", async () => {
+    const r = recorder((url, init) =>
+      init?.method === "DELETE" ? new Response(null, { status: 503 })
+        : new Response(JSON.stringify({ weighIns: [{ day: "2026-12-12", kg: 69 }] }), { status: 200 }));
+    expect(await withdrawAndDelete(r.f, new Date(2026, 11, 13))).toBe(false);
+    expect(r.calls.some((c) => c.includes("consents"))).toBe(false);
   });
 });

@@ -30,13 +30,26 @@ const L = "vi" as const;
       <button class="tb" id="bnotes" hidden></button>
     </div>
     <div class="stage">
-      <div class="device" id="device" data-save-error={t(L, "app.saveError")}>
+      <div class="device" id="device" data-save-error={t(L, "app.saveError")} data-weight-error={t(L, "app.weightError")}>
         <div class="screen" id="screen"></div>
         <div id="layer"></div>
         <div id="toast" aria-live="polite"></div>
       </div>
       <aside class="notes" id="notes" hidden></aside>
     </div>
+    <dialog id="hconsent" class="hconsent" aria-labelledby="hconsent-t">
+      <form method="dialog">
+        <h2 id="hconsent-t">{t(L, "health.title")}</h2>
+        <p>{t(L, "health.what")}</p>
+        <p>{t(L, "health.how")}</p>
+        <p>{t(L, "health.withdraw")} <a href="/app/du-lieu">{t(L, "health.page")}</a></p>
+        <p class="draft">{t(L, "health.draft")}</p>
+        <div class="row">
+          <button value="no">{t(L, "health.no")}</button>
+          <button value="yes" class="yes">{t(L, "health.yes")}</button>
+        </div>
+      </form>
+    </dialog>
     <noscript><p style="padding:20px">{t(L, "app.noscript")}</p></noscript>
     <script>
       import "../../app/bridge";
