@@ -20,6 +20,14 @@ describe("design", () => {
     }
   });
 
+  it("sections that sit on .wrap keep its side padding on phones", () => {
+    const css = readFileSync(at("src/styles/global.css"), "utf8");
+    for (const sel of [".hero", ".sec"]) {
+      const rules = css.match(new RegExp(`\\${sel} \\{[^}]*\\}`, "g")) ?? [];
+      for (const r of rules) expect(r, sel).not.toMatch(/(^|[;{\s])padding:/);
+    }
+  });
+
   it("vi and en have the same message keys", () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(vi).sort());
   });
