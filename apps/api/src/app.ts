@@ -5,6 +5,7 @@ import { problem } from "./problem";
 import { account, auth } from "./auth/routes";
 import { loadSession } from "./auth/session";
 import { me } from "./routes/me";
+import { ai } from "./routes/ai";
 import { targets } from "./routes/targets";
 
 /**
@@ -47,6 +48,7 @@ export function createApp() {
   v1.route("/targets", targets);
   v1.route("/auth", auth);
   v1.route("/me", me);
+  v1.route("/ai", ai);
   v1.route("/", account);
   app.route("/v1", v1);
 

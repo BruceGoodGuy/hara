@@ -32,6 +32,10 @@ export interface Env {
   RESEND_API_KEY?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  /** Anthropic API key for AI dishes. Missing means AI features answer 503 not_configured. */
+  ANTHROPIC_API_KEY?: string;
+  /** Optional Cloudflare AI Gateway base for Anthropic, e.g. https://gateway.ai.cloudflare.com/v1/<account>/<gateway>/anthropic */
+  AI_GATEWAY_URL?: string;
 }
 
 export type AppContext = {

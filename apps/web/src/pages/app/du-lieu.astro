@@ -21,6 +21,14 @@ const s = (k: string) => t(L, k);
       </div>
       <p class="muted">{s("health.what")} {s("health.how")}</p>
       <p class="note">{s("health.draft")}</p>
+    </div>
+    <div class="card form-card" id="aidata" data-on={s("ai.page.on")} data-off={s("ai.page.off")} data-error={s("health.page.error")} hidden>
+      <p id="astate" aria-live="polite"></p>
+      <div class="form">
+        <button class="btn bco full" type="button" id="agrant" hidden>{s("ai.page.grant")}</button>
+        <button class="btn bline full" type="button" id="arevoke" hidden>{s("ai.page.revoke")}</button>
+      </div>
+      <p class="muted">{s("ai.what")} {s("ai.how")}</p>
       <p><a href="/app">{s("health.page.back")}</a></p>
     </div>
   </div>

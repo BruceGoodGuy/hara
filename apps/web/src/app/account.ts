@@ -105,7 +105,7 @@ export async function saveProfile(p: ApiProfile, f: Fetch = fetch): Promise<bool
 // Weight is health data. It is sent only after the person agrees to the health_data consent,
 // and the API stores it encrypted with their own key (hara-health).
 
-export interface Me { healthConsent: boolean }
+export interface Me { healthConsent: boolean; aiConsent: boolean }
 
 export async function logout(f: Fetch = fetch): Promise<boolean> {
   const r = await f("/api/v1/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => null);
@@ -116,7 +116,8 @@ export async function me(f: Fetch = fetch): Promise<Me | null> {
   const r = await f("/api/v1/me", { credentials: "same-origin" }).catch(() => null);
   if (!r?.ok) return null;
   const body = (await r.json().catch(() => null)) as { consents?: Array<{ purpose: string }> } | null;
-  return { healthConsent: !!body?.consents?.some((c) => c.purpose === "health_data") };
+  const has = (p: string) => !!body?.consents?.some((c) => c.purpose === p);
+  return { healthConsent: has("health_data"), aiConsent: has("ai_processing") };
 }
 
 export async function setHealthConsent(granted: boolean, f: Fetch = fetch): Promise<boolean> {
@@ -193,4 +194,28 @@ export async function withdrawAndDelete(f: typeof fetch = fetch, now = new Date(
   for (const w of list) if (!(await deleteWeighIn(w.day, f))) return false;
   if (!(await deleteMeals(f))) return false;
   return setHealthConsent(false, f);
+}
+
+// ---------- AI dishes ----------
+// Sent only after the ai_processing consent. The request carries a library dish id and nothing
+// about the person; the API checks plan limits and computes every number from the ingredient table.
+
+export async function setAiConsent(granted: boolean, f: Fetch = fetch): Promise<boolean> {
+  const r = await f("/api/v1/consents/ai_processing", { method: "PUT", headers: json, credentials: "same-origin", body: JSON.stringify({ granted }) }).catch(() => null);
+  return !!r?.ok;
+}
+
+export interface AiDish {
+  id: string; title: { vi: string; en: string }; minutes: number; meal: string;
+  lines: { id: string; vi: string; en: string; grams: number }[];
+  steps: { text: string; minutes?: number }[];
+  kcal: number; protein: number; carbs: number; fat: number; fiber: number; flags: string[];
+}
+
+/** The new dish, or the API's problem code ("quota_exceeded", "not_configured", ...). */
+export async function requestAiDish(likeDishId: string, f: Fetch = fetch): Promise<{ dish: AiDish } | { error: string }> {
+  const r = await f("/api/v1/ai/dishes", { method: "POST", headers: json, credentials: "same-origin", body: JSON.stringify({ likeDishId }) }).catch(() => null);
+  if (!r) return { error: "network" };
+  const body = (await r.json().catch(() => null)) as { dish?: AiDish; code?: string } | null;
+  return r.ok && body?.dish ? { dish: body.dish } : { error: body?.code ?? "error" };
 }

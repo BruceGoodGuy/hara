@@ -151,5 +151,20 @@
   "health.page.grant": "Cho phép lưu cân nặng và bữa đã ăn",
   "health.page.done": "Đã rút lại đồng ý và xóa cân nặng, bữa ăn đã lưu.",
   "health.page.error": "Chưa làm được. Thử lại sau nhé.",
-  "health.page.back": "Về app"
+  "health.page.back": "Về app",
+  "ai.title": "Cho phép Hara dùng AI để viết món mới?",
+  "ai.what": "Khi bạn nhờ, Hara gửi tên nguyên liệu và mức calo, đạm của món bạn đang xem tới Anthropic (Mỹ), công ty cung cấp mô hình AI, để viết một món mới. Hara không gửi tên, email, cân nặng hay tình trạng sức khỏe của bạn.",
+  "ai.how": "Calo và đạm của món mới do app tính từ bảng nguyên liệu, không lấy từ AI. Món AI viết chưa được người duyệt, bạn nên xem lại trước khi nấu.",
+  "ai.withdraw": "Bạn có thể rút lại đồng ý bất cứ lúc nào ở trang Dữ liệu sức khỏe. Không đồng ý thì app vẫn chạy, chỉ không có món AI viết.",
+  "ai.yes": "Đồng ý dùng AI",
+  "ai.no": "Không dùng",
+  "ai.page.on": "Bạn đang cho phép Hara dùng AI để viết món mới.",
+  "ai.page.off": "Hara đang không dùng AI cho bạn.",
+  "ai.page.revoke": "Rút lại đồng ý dùng AI",
+  "ai.page.grant": "Cho phép dùng AI",
+  "app.aiSignin": "Đăng nhập để nhờ AI gợi ý món.",
+  "app.aiWorking": "AI đang viết món, chờ chút nhé.",
+  "app.aiQuota": "Hết lượt món mới trong kỳ này.",
+  "app.aiOff": "Gợi ý món AI chưa được bật.",
+  "app.aiError": "AI chưa viết được món. Thử lại sau nhé."
 }

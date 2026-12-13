@@ -1,5 +1,5 @@
 /** /app/du-lieu: consent status, give or withdraw consent, delete saved weights. */
-import { loadWeighIns, localDay, me, setHealthConsent, withdrawAndDelete } from "./account";
+import { loadWeighIns, localDay, me, setAiConsent, setHealthConsent, withdrawAndDelete } from "./account";
 
 const root = document.getElementById("health");
 if (root) {
@@ -26,5 +26,26 @@ if (root) {
     await show();
     $("hstate").textContent = ok ? msg("done") : msg("error");
   });
+  void show();
+}
+
+/** Same page: the AI-processing consent (separate from health data). */
+const ai = document.getElementById("aidata");
+if (ai) {
+  const $ = (id: string) => document.getElementById(id)!;
+  const show = async () => {
+    const m = await me();
+    ai.hidden = !m;
+    if (!m) return;
+    $("agrant").hidden = m.aiConsent;
+    $("arevoke").hidden = !m.aiConsent;
+    $("astate").textContent = (m.aiConsent ? ai.dataset.on : ai.dataset.off) ?? "";
+  };
+  const set = (on: boolean) => async () => {
+    if (!(await setAiConsent(on))) $("astate").textContent = ai.dataset.error ?? "";
+    else await show();
+  };
+  $("agrant").addEventListener("click", set(true));
+  $("arevoke").addEventListener("click", set(false));
   void show();
 }
