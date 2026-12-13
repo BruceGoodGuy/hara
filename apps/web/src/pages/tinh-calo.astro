@@ -1,6 +1,7 @@
 ---
 // Public calorie and macro calculator. Prerendered; the calculation runs in the browser
 // with the same @hara/core code the API uses, so no request leaves the page.
+import Base from "../layouts/Base.astro";
 import { pick, t } from "../i18n";
 
 const L = "vi" as const;
@@ -10,46 +11,47 @@ const activities = ["sedentary", "sedentary_training", "active", "very_active"] 
 const goals = ["lose", "cut_preserve", "maintain", "muscle", "gain"] as const;
 const strings = JSON.stringify(pick(L, "calc."));
 ---
-<html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={new URL("/tinh-calo", Astro.site)} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-  </head>
-  <body>
-    <main>
-      <h1>{t(L, "calc.title")}</h1>
-      <p>{description}</p>
-      <form id="calc" data-strings={strings} novalidate>
-        <fieldset>
-          <legend>{t(L, "calc.sex")}</legend>
-          <label><input type="radio" name="sex" value="male" checked /> {t(L, "calc.sex.male")}</label>
-          <label><input type="radio" name="sex" value="female" /> {t(L, "calc.sex.female")}</label>
-        </fieldset>
-        <label>{t(L, "calc.age")} <input name="age" type="number" inputmode="numeric" min="16" max="100" required /></label>
-        <label>{t(L, "calc.height")} <input name="height" type="number" inputmode="decimal" min="120" max="230" required /></label>
-        <label>{t(L, "calc.weight")} <input name="weight" type="text" inputmode="decimal" required /></label>
-        <label>{t(L, "calc.activity")}
-          <select name="activity">
-            {activities.map((a) => <option value={a}>{t(L, `calc.activity.${a}`)}</option>)}
-          </select>
-        </label>
-        <label>{t(L, "calc.goal")}
-          <select name="goal">
-            {goals.map((g) => <option value={g}>{t(L, `calc.goal.${g}`)}</option>)}
-          </select>
-        </label>
-        <label><input type="checkbox" name="safety" /> {t(L, "calc.safety")}</label>
-        <button type="submit">{t(L, "calc.submit")}</button>
-      </form>
-      <output id="result" for="calc" aria-live="polite"></output>
-      <p><small>{t(L, "calc.disclaimer")}</small></p>
-    </main>
+<Base title={title} description={description} path="/tinh-calo" og>
+  <div class="wrap">
+    <div class="page-h">
+      <h1 class="h1">{t(L, "calc.title")}</h1>
+      <p class="lead">{description}</p>
+    </div>
+    <div class="two">
+      <div class="card form-card">
+        <form id="calc" class="form" data-strings={strings} novalidate>
+          <fieldset>
+            <legend>{t(L, "calc.sex")}</legend>
+            <div class="seg">
+              <label><input type="radio" name="sex" value="male" checked /><span>{t(L, "calc.sex.male")}</span></label>
+              <label><input type="radio" name="sex" value="female" /><span>{t(L, "calc.sex.female")}</span></label>
+            </div>
+          </fieldset>
+          <div class="row2">
+            <label class="field">{t(L, "calc.age")} <input name="age" type="number" inputmode="numeric" min="16" max="100" required /></label>
+            <label class="field">{t(L, "calc.height")} <input name="height" type="number" inputmode="decimal" min="120" max="230" required /></label>
+            <label class="field">{t(L, "calc.weight")} <input name="weight" type="text" inputmode="decimal" required /></label>
+          </div>
+          <label class="field">{t(L, "calc.activity")}
+            <select name="activity">
+              {activities.map((a) => <option value={a}>{t(L, `calc.activity.${a}`)}</option>)}
+            </select>
+          </label>
+          <label class="field">{t(L, "calc.goal")}
+            <select name="goal">
+              {goals.map((g) => <option value={g}>{t(L, `calc.goal.${g}`)}</option>)}
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="safety" /> <span>{t(L, "calc.safety")}</span></label>
+          <button class="btn bco full" type="submit">{t(L, "calc.submit")}</button>
+        </form>
+      </div>
+      <div>
+        <output id="result" class="result" for="calc" aria-live="polite"></output>
+        <p class="muted after">{t(L, "calc.disclaimer")}</p>
+      </div>
+    </div>
+  </div>
     <script>
       import { calculate } from "../lib/calculator";
 
@@ -94,5 +96,4 @@ const strings = JSON.stringify(pick(L, "calc."));
         }
       });
     </script>
-  </body>
-</html>
+</Base>

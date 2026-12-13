@@ -1,25 +1,74 @@
 ---
+// Landing page, from the approved prototype's welcome screen (prototype v2, 2026-12-12).
+import Base from "../layouts/Base.astro";
 import { t } from "../i18n";
-// Placeholder landing page. Copy and design come from the approved prototype later.
-const title = "Hara — ăn đủ, không quá";
-const description =
-  "Thực đơn mỗi ngày đúng calo và đạm, từ nguyên liệu dễ mua, kèm hướng dẫn nấu cho người mới.";
+import plateGa from "../assets/plate-ga.svg?raw";
+import plateDauhu from "../assets/plate-dauhu.svg?raw";
+import plateCa from "../assets/plate-ca.svg?raw";
+
+const L = "vi" as const;
+const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+const gets = ["home.get.1", "home.get.2", "home.get.3"] as const;
+const steps = [1, 2, 3] as const;
+const dishes = [
+  ["home.dish.ga", plateGa],
+  ["home.dish.dauhu", plateDauhu],
+  ["home.dish.ca", plateCa],
+] as const;
+const plan = ["home.plan.1", "home.plan.2", "home.plan.3"] as const;
 ---
-<html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={new URL("/", Astro.site)} />
-  </head>
-  <body>
-    <main>
-      <h1>Hara</h1>
-      <p>{description}</p>
-      <p><a href="/tinh-calo">{t("vi", "nav.calculator")}</a></p>
-      <p><a href="/dang-nhap">{t("vi", "nav.signin")}</a></p>
-    </main>
-  </body>
-</html>
+<Base title={t(L, "site.title")} description={t(L, "site.description")} path="/" og>
+  <section class="wrap hero">
+    <div class="hero-art" set:html={plateGa} />
+    <div>
+      <h1 class="h1">{t(L, "home.h1")}</h1>
+      <p class="lead">{t(L, "site.description")}</p>
+      <ul class="gets">
+        {gets.map((k) => <li><Fragment set:html={check} /><span>{t(L, k)}</span></li>)}
+      </ul>
+      <div class="actions">
+        <a class="btn bco" href="/dang-nhap">{t(L, "home.cta")}</a>
+        <a class="btn bline" href="/tinh-calo">{t(L, "home.calc")}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="how">
+    <h2 class="h2" id="how">{t(L, "home.how.title")}</h2>
+    <ol class="steps">
+      {steps.map((n) => (
+        <li>
+          <h3 class="h3">{t(L, `home.how.${n}.t`)}</h3>
+          <p>{t(L, `home.how.${n}.p`)}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="dishes">
+    <h2 class="h2" id="dishes">{t(L, "home.dishes.title")}</h2>
+    <div class="dishes">
+      {dishes.map(([k, svg]) => (
+        <figure>
+          <div class="art" set:html={svg} />
+          <figcaption>{t(L, k)}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="plan">
+    <h2 class="h2" id="plan">{t(L, "home.plan.title")}</h2>
+    <div class="plan">
+      <div class="card">
+        <p class="h3">{t(L, "home.plan.name")}</p>
+        <p class="price"><span class="n">{t(L, "home.plan.price")}</span><span class="c2">{t(L, "home.plan.per")}</span></p>
+        <ul>
+          {plan.map((k) => <li><Fragment set:html={check} /><span>{t(L, k)}</span></li>)}
+        </ul>
+        <a class="btn bco full" href="/dang-nhap">{t(L, "nav.start")}</a>
+      </div>
+      <p class="muted">{t(L, "home.plan.note")}</p>
+    </div>
+  </section>
+</Base>
