@@ -36,8 +36,11 @@ describe("field encryption", () => {
   it("detects tampering", async () => {
     const { dek } = await setup();
     const ct = await encryptField(dek, "user_a", "weight", "72.4");
-    const last = ct.at(-1) === "A" ? "B" : "A";
-    await expect(decryptField(dek, "user_a", "weight", ct.slice(0, -1) + last)).rejects.toThrow();
+    // Change the first character of the ciphertext part: all 6 of its bits are data. The last character
+    // also carries unused padding bits, so changing it can leave the decoded bytes the same.
+    const at = ct.lastIndexOf(".") + 1;
+    const swapped = ct[at] === "A" ? "B" : "A";
+    await expect(decryptField(dek, "user_a", "weight", ct.slice(0, at) + swapped + ct.slice(at + 1))).rejects.toThrow();
   });
 
   it("rejects unknown formats", async () => {

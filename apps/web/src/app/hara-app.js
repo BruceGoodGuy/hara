@@ -150,7 +150,7 @@ const S={};
 S.today=()=>{const t=tot(),T=tg(),left=st.show==='left',id=st.fresh&&!st.drew?'ga':PICKS[st.pick],r=REC[id],F=st.fresh;
  const cell=(k,name,cls,big)=>{const eaten=t[k],tg=T[k],rem=Math.max(0,tg-eaten),pct=Math.min(100,eaten/tg*100);return `<button class="cell ${big?'big1':''}" data-a="${F?'term:'+k:'show'}" aria-label="${name}"><span class="fill ${cls}" style="height:${pct.toFixed(0)}%"></span><span class="nm">${name}</span><span><span class="q">${left?rem:eaten}<span style="font-size:.5em"> g</span></span><br><span class="of">${F?hand(k,left?rem:eaten):`${left?L('còn','left'):L('đã ăn','eaten')}, ${L('mục tiêu','target')} ${tg} g`}</span></span></button>`};
  return `<div class="has-tabs">
-<div class="hdr"><div><div class="sm c3">${L('Thứ Ba, 15 tháng 12','Tuesday, December 15')}</div><div class="h3">${F?L('Chào Lan','Morning, Lan'):L('Chào Minh','Morning, Minh')}</div></div><button class="av" data-go="me" aria-label="${L('Tài khoản','Account')}">${F?'L':'M'}</button></div>
+<div class="hdr"><div><div class="sm c3">${todayLbl()}</div><div class="h3">${F?L('Chào Lan','Morning, Lan'):L('Chào Minh','Morning, Minh')}</div></div><button class="av" data-go="me" aria-label="${L('Tài khoản','Account')}">${F?'L':'M'}</button></div>
 <div class="pad">
  <div class="tgrid"><div>
  ${F?day1():''}
@@ -158,6 +158,7 @@ S.today=()=>{const t=tot(),T=tg(),left=st.show==='left',id=st.fresh&&!st.drew?'g
  ${!st.checked&&!F?`<button class="banner" data-a="checkin">${ic('scale')}<span class="g"><span class="b">${L('Cân sáng nay','Weigh in')}</span><span class="sm c2" style="display:block">${L('Mất 10 giây, giúp chỉnh mục tiêu đúng hơn.','Takes 10 seconds and keeps your target accurate.')}</span></span>${ic('chevR','s c3')}</button>`:''}
  ${encToday()}
  ${wRow()}
+ ${todayMenu()}
  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px">
   <div><div class="big n">${fmt(Math.abs(T.k-t.k))}</div><div class="c2" style="margin-top:6px">${T.k-t.k>=0?(F?L('kcal còn ăn được hôm nay','kcal you can still eat today'):L('kcal còn lại hôm nay','kcal left today')):L('kcal vượt hôm nay','kcal over today')}</div>${F?`<button class="what" data-a="term:kcal">${L('kcal là gì?','What’s a kcal?')}</button>`:''}</div>
   <div class="seg" role="group" aria-label="${L('Cách hiện số','Show')}"><button class="${left?'on':''}" data-a="show:left">${L('Còn lại','Left')}</button><button class="${left?'':'on'}" data-a="show:eaten">${L('Đã ăn','Eaten')}</button></div>
@@ -276,8 +277,13 @@ S.week=()=>{const W=rw(),t=tg(),di=st.rday??todayI(),D=W&&W.days[di];return `<di
 </div>
 <div class="stick"><button class="btn binv full" data-go="rshop">${ic('cart','s')}${L('Danh sách đi chợ cả tuần','Shopping list for the week')}</button></div>
 </div>${tabs('week')}`};
+const VDAY=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const todayLbl=()=>{const d=new Date();return L(`${VDAY[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}`,d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}))};
+const todayMenu=()=>{const W=rw(),D=W&&W.days[todayI()];if(!D)return '';return `<div style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="h2">${L('Thực đơn hôm nay','Today’s menu')}</h2><button class="what" data-go="week">${L('Cả tuần','Whole week')}</button></div>
+ ${D.meals.map(m=>`<div class="sm c3 b" style="margin-top:10px">${A(MEALN[m.meal])}</div>${m.items.map(rItem).join('')}`).join('')}
+ <p class="sm c2" style="margin-top:8px">${L('Cả ngày','Whole day')}: <b>${fmt(D.kcal)} kcal</b>, <b>${Math.round(D.protein)} g</b> ${L('đạm','protein')}.</p></div>`};
 S.rrec=()=>{const r=st.rr||{},R=realRecipe(r.id,r.s);if(!R)return S.week();return `
-<div class="rh">${plateSvg(R.id)}<button class="ib glass" style="left:14px" data-go="week" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button></div>
+<div class="rh">${plateSvg(R.id)}<button class="ib glass" style="left:14px" data-go="${st.back==='today'?'today':'week'}" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button></div>
 <div class="pad" style="padding-top:18px">
  <h1 class="h1">${R.title}</h1>
  ${R.reviewed?'':`<p class="sm c3" style="margin-top:6px">${AI()} ${L('Công thức do AI soạn, chưa được duyệt.','Recipe drafted by AI, not reviewed yet.')}</p>`}
