@@ -8,6 +8,9 @@ const at = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const sources = [
   "src/layouts/Base.astro",
   "src/styles/global.css",
+  "src/styles/app.css",
+  "src/app/hara-app.js",
+  "src/pages/app/index.astro",
   ...readdirSync(at("src/pages")).filter((f) => f.endsWith(".astro")).map((f) => `src/pages/${f}`),
 ];
 
@@ -30,5 +33,19 @@ describe("design", () => {
 
   it("vi and en have the same message keys", () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(vi).sort());
+  });
+
+  it("the app page loads its renderer as a bundled module, never inline", () => {
+    const page = readFileSync(at("src/pages/app/index.astro"), "utf8");
+    expect(page).toMatch(/<script>\s*import "..\/..\/app\/hara-app.js";\s*<\/script>/);
+    expect(page).not.toMatch(/is:inline|\son[a-z]+=/);
+    for (const id of ["lbl", "blang", "btheme", "screen", "layer", "toast"]) expect(page).toContain(`id="${id}"`);
+  });
+
+  it("the app talks to no server and keeps only display settings in the browser", () => {
+    const js = readFileSync(at("src/app/hara-app.js"), "utf8");
+    expect(js).not.toMatch(/fetch\(|XMLHttpRequest|https?:\/\//);
+    const saved = js.match(/localStorage\.setItem\('bm2',JSON\.stringify\(\{([^}]*)\}/);
+    expect(saved?.[1].split(",").map((kv) => kv.split(":")[0]).sort()).toEqual(["fav", "lang", "taste", "theme", "view"]);
   });
 });

@@ -90,5 +90,8 @@
   "home.plan.1": "3-day trial, no card needed",
   "home.plan.2": "No automatic charge when the trial ends",
   "home.plan.3": "Weekly menus, unlimited dish swaps",
-  "home.plan.note": "Hara is in its testing phase."
+  "home.plan.note": "Hara is in its testing phase.",
+  "app.title": "Hara preview",
+  "app.home": "Back to the Hara home page",
+  "app.noscript": "Hara needs JavaScript to run."
 }

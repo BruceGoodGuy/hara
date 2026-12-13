@@ -90,5 +90,8 @@
   "home.plan.1": "Dùng thử 3 ngày, không cần thẻ",
   "home.plan.2": "Hết thời gian thử không tự trừ tiền",
   "home.plan.3": "Thực đơn cả tuần, đổi món không giới hạn",
-  "home.plan.note": "Hara đang trong giai đoạn thử nghiệm."
+  "home.plan.note": "Hara đang trong giai đoạn thử nghiệm.",
+  "app.title": "Hara, bản thử nghiệm",
+  "app.home": "Về trang chủ Hara",
+  "app.noscript": "Hara cần bật JavaScript để chạy."
 }
