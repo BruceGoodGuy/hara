@@ -56,5 +56,9 @@
   "signin.error.link": "Link đã hết hạn, đã dùng rồi hoặc được mở trên trình duyệt khác. Hãy gửi link mới.",
   "signin.error.google": "Không đăng nhập được bằng Google. Thử lại hoặc dùng email.",
   "signin.error.signup_needed": "Tài khoản mới cần xác nhận từ 16 tuổi và đồng ý điều khoản trước khi tiếp tục với Google.",
-  "nav.signin": "Đăng nhập"
+  "nav.signin": "Đăng nhập",
+  "legal.draft": "Bản nháp do AI soạn, chưa được luật sư xem. Chưa có hiệu lực. Các chỗ ghi [CẦN ĐIỀN] sẽ được bổ sung trước khi Hara chính thức hoạt động.",
+  "legal.terms.title": "Điều khoản sử dụng",
+  "legal.privacy.title": "Chính sách quyền riêng tư",
+  "legal.back": "Quay lại đăng nhập"
 }

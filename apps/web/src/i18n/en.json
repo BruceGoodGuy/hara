@@ -56,5 +56,9 @@
   "signin.error.link": "The link expired, was already used or was opened in another browser. Request a new one.",
   "signin.error.google": "Google sign-in did not work. Try again or use email.",
   "signin.error.signup_needed": "New accounts must confirm age 16+ and accept the terms before continuing with Google.",
-  "nav.signin": "Sign in"
+  "nav.signin": "Sign in",
+  "legal.draft": "Draft written by AI, not yet reviewed by a lawyer. Not in effect. Items marked [CẦN ĐIỀN] will be filled in before Hara launches.",
+  "legal.terms.title": "Terms of use",
+  "legal.privacy.title": "Privacy policy",
+  "legal.back": "Back to sign-in"
 }
