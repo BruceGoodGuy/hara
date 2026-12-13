@@ -1,0 +1,20 @@
+{
+  // hara-web: static site + same-origin /api proxy to hara-api (service binding).
+  // Kept out of apps/web's root so the Astro adapter does not pick it up at build time.
+  // Deploy: `pnpm deploy:web` (builds first). No account_id or secrets here.
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  "name": "hara-web",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Free plan without a custom domain: the site lives at hara-web.<subdomain>.workers.dev.
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/api"]
+  },
+  "services": [{ "binding": "API", "service": "hara-api" }]
+}

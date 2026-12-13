@@ -35,6 +35,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Check deploy configs (dry run, no account needed)
+        run: pnpm check:deploy
 
   security:
     name: secrets · dependencies
