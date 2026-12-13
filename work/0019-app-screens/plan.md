@@ -31,3 +31,14 @@ Owner ask: 2026-12-13 06:56Z "đưa hết thiết kế vào web".
 
 ## Not in scope
 Saving profile or health data, payments, sign-in gating of /app, English routes.
+
+## Amendment, 2026-12-13
+
+- One PR instead of three. Hand-porting every prototype screen into Astro components would take far longer than the owner asked for ("đưa hết thiết kế vào web", "Tự handle"), so `/app` adopts the prototype's own renderer (`src/app/hara-app.js`, `src/styles/app.css`) as a bundled module.
+- Exception to "UI strings only in i18n json": the app screens keep the prototype's built-in vi/en strings until the screens read real data from the API. The page shell (title, home link, noscript) uses i18n keys. Remove this exception when each screen is rebuilt on the API.
+- Everything runs on sample data. The page is `noindex` and labelled "Bản thử nghiệm, dữ liệu mẫu". It makes no network calls (test), and stores only lang, theme, view, taste and favourites in localStorage (test). No health data is stored or sent.
+- Removed from the prototype: the design-notes panel and browser chrome. "Đăng nhập" buttons go to `/dang-nhap`.
+- At ≥980px the device frame is dropped and the app fills the window; below that it fills the phone screen.
+- Landing CTA "Bắt đầu" now opens `/app#ob` (onboarding).
+- Checked: every screen renders and 177 in-screen buttons click without errors in jsdom against the built page.
+- Overlap: the weekly-menu work also plans an `/app` page. Whichever lands second should build on this one.
