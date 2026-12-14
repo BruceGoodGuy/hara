@@ -25,9 +25,7 @@ export interface Ingredient {
 type Row = [id: string, vi: string, en: string, usda: string, kcal: number, p: number, c: number, f: number, fiber: number, sodiumMg: number, tags?: IngredientTag[]];
 
 // Rows not yet checked against the SR Legacy CSV with scripts/import-usda.ts.
-const UNVERIFIED = new Set<string>([
-  "wheat_flour", "butter", "pate", "mayonnaise", "instant_noodle", "coffee", "tea", "cola", "ice_cream", "cassava", "avocado", "watermelon", "orange", "guava", "jackfruit", "longan", "lychee", "apple", "durian", "coconut_meat", "sesame", "cauliflower", "loofah", "bottle_gourd", "jicama", "seaweed", "chicken_wing", "snail", "frog", "goat", "eel",
-]);
+const UNVERIFIED = new Set<string>([]);
 
 const rows: Row[] = [
   ["pork_lean", "Thịt nạc heo", "Pork, lean", "Pork, fresh, loin, whole, separable lean only, raw", 143, 21.4, 0, 5.7, 0, 52],
@@ -131,15 +129,15 @@ const rows: Row[] = [
   ["vinegar", "Giấm", "Vinegar", "Vinegar, distilled", 18, 0, 0, 0, 0, 2],
   ["pepper", "Tiêu", "Black pepper", "Spices, pepper, black", 251, 10.4, 64, 3.3, 25.3, 20],
   ["oil", "Dầu ăn", "Cooking oil", "Oil, soybean, salad or cooking", 884, 0, 0, 100, 0, 0],
-  // Added 2026-12-14 (work/0036): AI-entered, verified only after the owner runs the check script.
+  // Added 2026-12-14 (work/0036): checked against the SR Legacy CSV on 2026-12-14.
   ["wheat_flour", "Bột mì", "Wheat flour", "Wheat flour, white, all-purpose, enriched, bleached", 364, 10.33, 76.31, 0.98, 2.7, 2],
   ["butter", "Bơ (lạt có muối)", "Butter", "Butter, salted", 717, 0.85, 0.06, 81.11, 0, 643],
   ["pate", "Pa tê gan", "Liver pâté", "Pate, liver, not specified, canned", 319, 14.2, 1.5, 28, 0, 697, ["purine_avoid"]],
   ["mayonnaise", "Sốt mayonnaise", "Mayonnaise", "Salad dressing, mayonnaise, regular", 680, 0.96, 0.57, 74.85, 0, 635],
-  ["instant_noodle", "Mì gói (vắt khô kèm gói gia vị)", "Instant noodles", "Soup, ramen noodle, any flavor, dry", 440, 10.2, 60.3, 17.6, 2.3, 1855],
+  ["instant_noodle", "Mì gói (vắt khô kèm gói gia vị)", "Instant noodles", "Soup, ramen noodle, any flavor, dry", 440, 10.17, 60.26, 17.59, 2.9, 1855],
   ["coffee", "Cà phê pha", "Brewed coffee", "Beverages, coffee, brewed, prepared with tap water", 1, 0.12, 0, 0.02, 0, 2],
   ["tea", "Trà pha", "Brewed black tea", "Beverages, tea, black, brewed, prepared with tap water", 1, 0, 0.3, 0, 0, 3],
-  ["cola", "Nước ngọt có ga", "Cola", "Beverages, carbonated, cola, regular", 37, 0.07, 9.56, 0.02, 0, 4, ["free_sugar"]],
+  ["cola", "Nước ngọt có ga", "Cola", "Beverages, carbonated, cola, regular", 42, 0, 10.36, 0.25, 0, 3, ["free_sugar"]],
   ["ice_cream", "Kem vani", "Vanilla ice cream", "Ice creams, vanilla", 207, 3.5, 23.6, 11, 0.7, 80, ["free_sugar"]],
   ["cassava", "Khoai mì", "Cassava", "Cassava, raw", 160, 1.36, 38.06, 0.28, 1.8, 14],
   ["avocado", "Bơ (trái)", "Avocado", "Avocados, raw, all commercial varieties", 160, 2, 8.53, 14.66, 6.7, 7],
@@ -158,7 +156,7 @@ const rows: Row[] = [
   ["bottle_gourd", "Bầu", "Bottle gourd", "Gourd, white-flowered (calabash), raw", 14, 0.62, 3.39, 0.02, 0.5, 2],
   ["jicama", "Củ sắn", "Jicama", "Yambean (jicama), raw", 38, 0.72, 8.82, 0.09, 4.9, 4],
   ["seaweed", "Rong biển", "Seaweed", "Seaweed, wakame, raw", 45, 3.03, 9.14, 0.64, 0.5, 872],
-  ["chicken_wing", "Cánh gà", "Chicken wing", "Chicken, broilers or fryers, wing, meat and skin, raw", 191, 17.52, 0, 12.85, 0, 73],
+  ["chicken_wing", "Cánh gà", "Chicken wing", "Chicken, broilers or fryers, wing, meat and skin, raw", 191, 17.52, 0, 12.85, 0, 84],
   ["snail", "Ốc", "Snails", "Mollusks, snail, raw", 90, 16.1, 2, 1.4, 0, 70, ["purine_limit"]],
   ["frog", "Ếch", "Frog legs", "Frog legs, raw", 73, 16.4, 0, 0.3, 0, 58],
   ["goat", "Thịt dê", "Goat", "Game meat, goat, raw", 109, 20.6, 0, 2.31, 0, 82],
