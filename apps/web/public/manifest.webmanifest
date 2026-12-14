@@ -4,7 +4,7 @@
   "start_url": "/app#today",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0e1012",
-  "theme_color": "#0e1012",
+  "background_color": "#121a0c",
+  "theme_color": "#121a0c",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

@@ -1,7 +1,7 @@
 /* Hara design tokens and base styles, from the approved prototype v2 ("Khay inox / men viền xanh"). */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f1f2ee, #0e1012);
+  --bg: light-dark(#f4f7ea, #121a0c);
   --surface: light-dark(#ffffff, #181b1f);
   --sunk: light-dark(#e7e9e4, #22262b);
   --line: light-dark(#e2e4df, #2a2f35);
@@ -11,9 +11,9 @@
   --ink3: light-dark(#686e67, #8d938c);
   --inv: light-dark(#121412, #f2f3f1);
   --oninv: light-dark(#ffffff, #0e1012);
-  --co: light-dark(#1f3fbf, #8ea0ff);
-  --onco: light-dark(#ffffff, #0e1012);
-  --cos: light-dark(#e4e9fc, #1e2547);
+  --co: light-dark(#3b5a14, #b9dd72);
+  --onco: light-dark(#ffffff, #10170a);
+  --cos: light-dark(#e6f1cc, #2a3a1c);
   --pro: light-dark(#bf3620, #ff8169);
   --pros: light-dark(#f9e3de, #3a1d18);
   --carb: light-dark(#8e6200, #f2c14f);
