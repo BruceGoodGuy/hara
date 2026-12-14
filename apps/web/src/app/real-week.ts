@@ -139,7 +139,7 @@ export const dishIngredientsEn = (id: string): string[] | null => {
 };
 
 /** Grams to buy for the whole week: every dish cooked, times the servings cooked. Leftovers add nothing. */
-export function weekShopping(week: RealWeek): { vi: string; en: string; grams: number }[] {
+export function weekShopping(week: RealWeek): { vi: string; en: string; grams: number; group: ShopGroup }[] {
   const sum = new Map<string, number>();
   for (const day of week.days)
     for (const m of day.meals)
@@ -153,7 +153,7 @@ export function weekShopping(week: RealWeek): { vi: string; en: string; grams: n
   return [...sum]
     .map(([id, grams]) => {
       const ing = ingredientById(id);
-      return { vi: ing?.name_vi ?? id, en: ing?.name_en ?? id, grams: Math.round(grams) };
+      return { vi: ing?.name_vi ?? id, en: ing?.name_en ?? id, grams: Math.round(grams), group: shopGroup(ing?.usda ?? "") };
     })
     .sort((a, b) => b.grams - a.grams);
 }
@@ -379,3 +379,14 @@ export function browseDishes(meal: string, kind = "", limit = 60): { id: string;
     .slice(0, limit)
     .map(({ d }) => ({ id: d.id, name: d.title, kcal: Math.round(d.nutrition.kcal), protein: Math.round(d.nutrition.protein_g) }));
 }
+
+/** Shelf group for the shopping list, from the ingredient's USDA description (the food it is keyed to). */
+export type ShopGroup = "veg" | "protein" | "starch" | "season" | "other";
+const GROUP_WORDS: [ShopGroup, RegExp][] = [
+  ["veg", /^(Mung beans, mature seeds, sprouted|Beans, snap|Soybeans, green)/i],
+  ["season", /^(Sauce|Soy sauce|Oil|Vinegar|Sugars,|Salt|Spices|Salad dressing|Fish sauce|Seasoning|Tamarinds|Honey|Syrups|Pepper, black|Leavening|Gelatin|Soup, (?!ramen))/i],
+  ["protein", /^(Fish|Pork|Mollusks|Chicken|Beef|Egg,|Tofu|Game meat|Crustaceans|Squab|Duck|Turkey|Lamb|Veal|Sausage|Frankfurter|Luncheon|Bologna|Ham|Pate|Frog legs)/i],
+  ["starch", /^(Rice|Noodles|Bread|Wheat flour|Wonton|Tapioca|Taro|Yam,|Sweet potato,|Potato|Corn|Oats|Cereals|Pasta|Spaghetti|Macaroni|Rolls|Crackers|Cassava|Bagels|Tortillas|Flour|Couscous|Quinoa|Buckwheat|Barley|Millet|Arrowroot|Soup, ramen)/i],
+  ["other", /^(Milk|Yogurt|Cheese|Cream|Butter|Nuts|Seeds|Beverages|Soymilk|Beans|Mung beans|Soybeans|Peanut|Chickpeas|Lentils|Peas, split|Cowpeas|Ice creams)/i],
+];
+export const shopGroup = (usda: string): ShopGroup => GROUP_WORDS.find(([, re]) => re.test(usda))?.[0] ?? "veg";
