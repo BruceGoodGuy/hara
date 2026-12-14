@@ -8,7 +8,7 @@
  */
 export type DishKind = "one" | "main" | "soup" | "side" | "starch" | "snack";
 
-type Row = [id: string, title: string, kind: DishKind, meals: string, minutes: number, lines: string];
+export type Row = [id: string, title: string, kind: DishKind, meals: string, minutes: number, lines: string];
 
 export const dishRows: Row[] = [
   ["pho_bo", "Phở bò tái", "one", "bld", 180, "rice_noodle:250 beef_lean:90 onion:20 scallion:10 ginger:5 fish_sauce:10 bean_sprouts:30 basil:5 lime:5 chili:3"],

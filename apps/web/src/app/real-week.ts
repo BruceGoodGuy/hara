@@ -1,7 +1,10 @@
-// Real data for the /app screens: the week from the @hara/core planner and the 153-dish library.
+// Real data for the /app screens: the week from the @hara/core planner and the dish library.
 // Everything runs in the browser. Nothing is stored or sent, so health conditions never leave the device.
 import { MenuError, planWeek, recipeNutrition, scaleIngredients, type Condition, type MenuMeal } from "@hara/core";
 import { dishes, ingredientById, menuDishes, type LibraryDish } from "@hara/library";
+
+/** How many dishes the library holds, for copy like "search 267 dishes". */
+export const LIB_N = dishes.length;
 
 const byId = new Map<string, LibraryDish>(dishes.map((d) => [d.id, d]));
 

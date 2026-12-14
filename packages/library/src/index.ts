@@ -2,6 +2,10 @@ import { recipeNutrition, type IngredientLine, type MenuDish, type RecipeNutriti
 import { dishRows, type DishKind } from "./dishes";
 import { ingredients, type Ingredient } from "./ingredients";
 import { stepRows } from "./steps";
+import { moreRows } from "./more";
+
+const allDishRows = [...dishRows, ...moreRows.map(([a, b, c, d, e, f]) => [a, b, c, d, e, f] as const)];
+const allStepRows: (readonly [string, string])[] = [...stepRows, ...moreRows.map((r) => [r[0], r[6]] as const)];
 
 export { ingredients, type Ingredient } from "./ingredients";
 export type { DishKind } from "./dishes";
@@ -30,7 +34,7 @@ export interface DishStep {
 }
 
 const stepsById = new Map<string, DishStep[]>(
-  stepRows.map(([id, spec]) => [
+  allStepRows.map(([id, spec]) => [
     id,
     spec.split(" | ").map((raw) => {
       const m = raw.match(/^(.*?)\s*@(\d+)$/);
@@ -51,7 +55,7 @@ function parseLines(id: string, spec: string): IngredientLine[] {
   });
 }
 
-export const dishes: LibraryDish[] = dishRows.map(([id, title, kind, meals, minutes, spec]) => {
+export const dishes: LibraryDish[] = allDishRows.map(([id, title, kind, meals, minutes, spec]) => {
   const lines = parseLines(id, spec);
   return {
     id,
