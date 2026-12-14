@@ -532,3 +532,4 @@ svg.i.s{width:18px;height:18px}
 .swon{background:var(--cos);border-radius:12px;padding-left:8px;padding-right:8px}
 .swon .swok{color:var(--co);font-weight:600}
 .li[role=switch]{padding:14px 0;gap:16px;text-align:left}
+.tbtn{width:auto;flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--co);font:inherit;font-size:15px;font-weight:600;cursor:pointer}.tbtn.tchk{color:var(--ink3)}.tbtn.tchk.on{color:var(--co);background:var(--cos)}.mbtns{gap:2px;flex-wrap:nowrap}.mhead{margin-top:22px}
