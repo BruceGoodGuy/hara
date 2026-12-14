@@ -21,8 +21,8 @@
   --fib: light-dark(#1d7444, #6fd293);
   --fibs: light-dark(#ddefe2, #16301f);
   --table: light-dark(#daddd6, #23272c);
-  --fu: "Inter Tight Variable", "Inter Tight", system-ui, -apple-system, sans-serif;
-  --fn: "Barlow Condensed", "Inter Tight Variable", sans-serif;
+  --fu: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --fn: "Barlow Condensed", "Be Vietnam Pro", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
