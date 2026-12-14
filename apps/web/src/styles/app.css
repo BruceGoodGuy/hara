@@ -87,9 +87,9 @@ svg.i.s{width:18px;height:18px}
 .f-carb{background:linear-gradient(to top,color-mix(in srgb,var(--carbf) 60%,transparent),color-mix(in srgb,var(--carbf) 32%,transparent))}
 .f-fib{background:linear-gradient(to top,color-mix(in srgb,var(--fibf) 55%,transparent),color-mix(in srgb,var(--fibf) 28%,transparent))}
 .seg{display:inline-flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px}
-.seg button{min-height:36px;padding:0 12px;border-radius:9px;font:600 13px var(--fu);color:var(--ink2)}
+.seg button{min-height:44px;padding:0 12px;border-radius:9px;font:600 13px var(--fu);color:var(--ink2)}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.seg.wide{display:flex}.seg.wide button{flex:1;min-height:42px}
+.seg.wide{display:flex}.seg.wide button{flex:1;min-height:44px}
 .insight{display:flex;gap:10px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .ai{font:700 10.5px/1 var(--fu);letter-spacing:.02em;color:var(--co);background:var(--cos);border-radius:6px;padding:4px 5px;flex:none;margin-top:2px}
 .hero{border-radius:28px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
@@ -206,7 +206,7 @@ svg.i.s{width:18px;height:18px}
 .mtag{display:inline-flex;align-items:flex-start;max-width:100%;line-height:1.35;gap:5px;font:600 12px var(--fu);border-radius:8px;padding:4px 8px;background:light-dark(#FBEFD3,#3A2E12);color:light-dark(#6E4A00,#F2C866)}.mtag.av{background:var(--pros);color:var(--pro)}.mtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mbox{margin-top:16px;padding:14px;border-radius:16px;border:1.5px solid var(--line2);font-size:14px;line-height:1.5}.mbox .mi{margin-top:10px}.mbox .mi:first-of-type{margin-top:6px}.disc li{margin:10px 0 0 18px;line-height:1.5}
 .tag{font:600 11px var(--fu);color:var(--co);background:var(--cos);border-radius:6px;padding:2px 6px;vertical-align:2px}
 .cseg{display:inline-flex;background:rgba(242,243,241,.1);border-radius:12px;padding:3px}
-.cseg button{min-height:38px;padding:0 14px;border-radius:9px;font:600 14px var(--fu);color:rgba(242,243,241,.7)}
+.cseg button{min-height:44px;padding:0 14px;border-radius:9px;font:600 14px var(--fu);color:rgba(242,243,241,.7)}
 .cseg button.on{background:#F2F3F1;color:#0E1012}
 .crow{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid rgba(242,243,241,.14)}
 .cnum{width:44px;height:44px;border-radius:50%;flex:none;border:1.5px solid rgba(242,243,241,.35);display:grid;place-items:center;font:600 20px var(--fn)}
@@ -272,7 +272,7 @@ svg.i.s{width:18px;height:18px}
 .notes li{margin:4px 0}
 .notes a{color:var(--co);text-decoration:underline;text-underline-offset:2px}
 .scr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.scr button,.scr a{min-height:40px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line2);font:600 14px var(--fu);display:inline-flex;align-items:center}
+.scr button,.scr a{min-height:44px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line2);font:600 14px var(--fu);display:inline-flex;align-items:center}
 .scr .on{background:var(--inv);color:var(--oninv);border-color:var(--inv)}
 .sw{display:flex;gap:8px;margin-top:10px}
 .chipc{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
@@ -404,10 +404,10 @@ svg.i.s{width:18px;height:18px}
 [data-dev="web"] .shp{width:100%}
 
 /* round 8: market, shopping, targets, forecast, journey */
-.seg.mini button{min-height:30px;padding:0 10px;font-size:12px}
+.seg.mini button{min-height:36px;padding:0 10px;font-size:12px}
 .mkr{align-items:flex-start}
 .mkr .seg{margin-top:8px}
-.mkr .ib{width:36px;height:36px}
+.mkr .ib{width:44px;height:44px}
 .mksug{margin-top:6px;border-radius:16px;background:var(--surface);border:1px solid var(--line);padding:0 12px}
 .mksug:empty{display:none}
 .mkprev{margin-top:18px;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
@@ -477,7 +477,7 @@ svg.i.s{width:18px;height:18px}
 /* ---- what was actually eaten: meal header, swap sheet, own-dish form ---- */
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
 .mbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.mbtns .btn{min-height:40px}
+.mbtns .btn{min-height:44px}
 .swate .thumb{background:var(--cos)}
 .swmine{display:grid;place-items:center;width:100%;height:100%;color:var(--co)}
 .swplan{margin:4px 0 0;padding-left:2px}
@@ -505,14 +505,14 @@ svg.i.s{width:18px;height:18px}
 .swai{margin-top:10px;gap:8px}
 .swai[disabled]{opacity:.7}
 .swaino{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--cos)}
-.swedb{display:block;margin-top:4px;padding:0;min-height:32px}
+.swedb{display:block;margin-top:4px;padding:0;min-height:44px}
 .edsum{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px}
 .edsum .kbig{border:0;padding:0;background:none}
 .edsum .kbig b{font:600 48px/1 var(--fn);color:var(--ink)}
 .edrow,.edpart{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .edpart .g,.edrow .g{flex:1;min-width:0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:0 0 auto}
-.seg button{min-width:44px;min-height:40px;padding:0 8px;border:0;background:none;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+.seg button{min-width:44px;min-height:44px;padding:0 8px;border:0;background:none;font:inherit;font-size:13px;color:inherit;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--co);color:var(--onco);font-weight:600}
 .seg button:focus-visible{outline:2px solid var(--co);outline-offset:-2px}
@@ -526,7 +526,7 @@ svg.i.s{width:18px;height:18px}
 .swsrch{position:sticky;top:-6px;z-index:2;background:var(--surface);margin:0 -20px;padding:4px 20px 8px}
 .swk{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .swk::-webkit-scrollbar{display:none}
-.swk .chip{min-height:36px;white-space:nowrap;flex:none;font-size:13px}
+.swk .chip{min-height:44px;white-space:nowrap;flex:none;font-size:13px}
 .swk .chip[aria-pressed="true"]{background:var(--co);border-color:var(--co);color:var(--onco)}
 .swh{margin:14px 0 2px}
 .swon{background:var(--cos);border-radius:12px;padding-left:8px;padding-right:8px}
