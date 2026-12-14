@@ -504,3 +504,16 @@ svg.i.s{width:18px;height:18px}
 .swai{margin-top:10px;gap:8px}
 .swai[disabled]{opacity:.7}
 .swaino{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--cos)}
+.swedb{display:block;margin-top:4px;padding:0;min-height:32px}
+.edsum{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px}
+.edsum .kbig{border:0;padding:0;background:none}
+.edsum .kbig b{font:600 48px/1 var(--fn);color:var(--ink)}
+.edrow,.edpart{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.edpart .g,.edrow .g{flex:1;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:0 0 auto}
+.seg button{min-width:44px;min-height:40px;padding:0 8px;border:0;background:none;font:inherit;font-size:13px;color:inherit;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--co);color:var(--onco);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--co);outline-offset:-2px}
+.eddir{margin-top:14px}
+.eddir summary{cursor:pointer;padding:10px 0;font-weight:600}
