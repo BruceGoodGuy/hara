@@ -587,3 +587,16 @@ svg.i.s{width:18px;height:18px}
 .lv[aria-pressed=true] i{width:16px;height:16px;margin-top:-1px;background:var(--co);border-color:var(--co)}
 .lv:focus-visible{outline:2px solid var(--co);outline-offset:-2px;border-radius:10px}
 .hf>.sm{display:block;line-height:1.35}
+/* 0044 white base: near-white tinted green, avocado as accent, soft elevation */
+:root{--bg:light-dark(#F4F7EC,#121A0C);--av:light-dark(#FFFFFF,#1C2615);--shc:light-dark(rgb(44 66 14 / .09),rgb(0 0 0 / .42));--shc2:light-dark(rgb(44 66 14 / .05),rgb(0 0 0 / .3));--elev:0 1px 2px var(--shc2),0 6px 20px var(--shc)}
+.wrow,.banner,.tdee,.hero,.mile,.hf .thumb,.swon,.tray{box-shadow:var(--elev)}
+.wrow,.banner,.tdee,.mile{border:0}
+.mblk{box-shadow:0 -6px 18px var(--shc)}
+.mblk .wrow{background:color-mix(in srgb,var(--surface) 82%,transparent)}
+.tabs{box-shadow:0 -4px 20px var(--shc)}
+.tab.on{background:light-dark(#A4CC55,#E8F0D8);color:#14200A}
+.dbt{background:var(--sunk)}
+.swpk .swk{background:var(--cos)}
+.swpk .swk .chip{color:var(--ink)}
+.swpk .swk .chip[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--elev)}
+.dhp svg{filter:drop-shadow(0 10px 18px var(--shc))}
