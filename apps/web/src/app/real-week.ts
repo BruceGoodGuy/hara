@@ -1,6 +1,6 @@
 // Real data for the /app screens: the week from the @hara/core planner and the dish library.
 // Everything runs in the browser. Nothing is stored or sent, so health conditions never leave the device.
-import { MenuError, planWeek, recipeNutrition, scaleIngredients, type Condition, type MenuMeal } from "@hara/core";
+import { MenuError, dayGap, gapMatters, planTotals, planWeek, rebalance, recipeNutrition, scaleIngredients, type Condition, type MenuMeal, type PlanMeal, type RebalanceMode } from "@hara/core";
 import { dishes, ingredientById, menuDishes, type LibraryDish } from "@hara/library";
 
 /** How many dishes the library holds, for copy like "search 267 dishes". */
@@ -292,4 +292,78 @@ export function stillEaten(day: RealDay | undefined, saved: readonly EatenMeal[]
       return !!m && m.items.map((i) => i.id).join() === s.dishIds.join();
     })
     .map((s) => s.meal);
+}
+
+/** Today's dishes changed by a rebalance, per meal not yet eaten: [dishId, portion] pairs. */
+export type PlanOverride = Record<string, [string, number][]>;
+
+function realItem(id: string, portion: number): RealItem | null {
+  const it = libraryItem(id, portion);
+  return it ? { id, title: it.name, portion, kcal: it.kcal, protein: it.protein, carbs: it.carbs, fiber: it.fiber, leftover: false } : null;
+}
+
+/** The day with a rebalance applied to its meals; the day itself when there is none. */
+export function withOverride(day: RealDay | undefined, ov: PlanOverride | undefined): RealDay | undefined {
+  if (!day || !ov || !Object.keys(ov).length) return day;
+  const meals = day.meals.map((m) => {
+    const o = ov[m.meal];
+    if (!o) return m;
+    const items = o.map(([id, p]) => realItem(id, p)).filter((x): x is RealItem => !!x);
+    return items.length ? { meal: m.meal, items } : m;
+  });
+  const t = meals.flatMap((m) => m.items).reduce((a, i) => ({ k: a.k + i.kcal, p: a.p + i.protein }), { k: 0, p: 0 });
+  return { ...day, meals, kcal: Math.round(t.k), protein: r1(t.p) };
+}
+
+export interface DayCheck {
+  /** Positive kcal is over the target, negative protein is short, counting the rest of today as planned. */
+  gap: { kcal: number; protein: number };
+  matters: boolean;
+  /** Meals still to eat today. */
+  left: MenuMeal[];
+}
+
+const planOf = (day: RealDay, meals: readonly string[]): PlanMeal[] =>
+  day.meals.filter((m) => meals.includes(m.meal)).map((m) => ({ meal: m.meal, items: m.items.map((i) => ({ dishId: i.id, portion: i.portion })) }));
+const menuById = new Map(menuDishes.map((d) => [d.id, d]));
+
+/** How today stands against the target once the meals still to eat are eaten as planned. */
+export function checkDay(day: RealDay | undefined, eaten: readonly string[], swaps: Swaps, target: { kcal: number; protein: number }): DayCheck | null {
+  if (!day || !(target.kcal > 0)) return null;
+  const ate = dayTotals(day, eaten, swaps);
+  const left = day.meals.map((m) => m.meal).filter((m) => !eaten.includes(m) && !swaps[m]);
+  const rest = planTotals(planOf(day, left), menuById);
+  const g = dayGap({ kcal: ate.k, protein_g: ate.p }, rest, { kcal: target.kcal, protein_g: target.protein });
+  return { gap: { kcal: g.kcal, protein: g.protein_g }, matters: gapMatters(g, { kcal: target.kcal, protein_g: target.protein }), left };
+}
+
+export interface RebalancePreview {
+  override: PlanOverride;
+  /** Old and new dishes of each meal that changes. */
+  changes: { meal: MenuMeal; before: RealItem[]; after: RealItem[] }[];
+  /** The day's gap after the change. */
+  gap: { kcal: number; protein: number };
+}
+
+/** A suggestion for the meals still to eat today, or null when none is left or nothing would change. */
+export function previewRebalance(
+  day: RealDay | undefined, eaten: readonly string[], swaps: Swaps, target: { kcal: number; protein: number }, mode: RebalanceMode, conditions: Condition[] = [],
+): RebalancePreview | null {
+  const c = checkDay(day, eaten, swaps, target);
+  if (!c || !day || !c.left.length) return null;
+  const ate = dayTotals(day, eaten, swaps);
+  const out = rebalance(planOf(day, c.left), { kcal: target.kcal - ate.k, protein_g: target.protein - ate.p }, mode, menuDishes, conditions);
+  if (!out) return null;
+  const override: PlanOverride = {};
+  const changes: RebalancePreview["changes"] = [];
+  for (const m of out) {
+    const before = day.meals.find((x) => x.meal === m.meal)?.items ?? [];
+    const same = before.length === m.items.length && before.every((b, i) => b.id === m.items[i]!.dishId && b.portion === m.items[i]!.portion);
+    if (same) continue;
+    override[m.meal] = m.items.map((i) => [i.dishId, i.portion]);
+    changes.push({ meal: m.meal, before, after: m.items.map((i) => realItem(i.dishId, i.portion)).filter((x): x is RealItem => !!x) });
+  }
+  if (!changes.length) return null;
+  const after = checkDay(withOverride(day, override), eaten, swaps, target)!;
+  return { override, changes, gap: after.gap };
 }

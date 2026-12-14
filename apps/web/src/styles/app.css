@@ -517,3 +517,7 @@ svg.i.s{width:18px;height:18px}
 .seg button:focus-visible{outline:2px solid var(--co);outline-offset:-2px}
 .eddir{margin-top:14px}
 .eddir summary{cursor:pointer;padding:10px 0;font-weight:600}
+/* Note when the day drifts off target, and the rebalance preview */
+.nudge{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--co);border-radius:12px;background:transparent}
+.nbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.rbm{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}

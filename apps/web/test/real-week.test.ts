@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { adjustedItem, conditionsFromMed, dishParts, dayTotals, dishIngredientsEn, eatenMeals, eatenTotals, fold, headline, libraryItem, restoreEaten, searchDishes, stillEaten, sumItems, realRecipe, realWeek, weekShopping } from "../src/app/real-week";
+import { adjustedItem, conditionsFromMed, dishParts, dayTotals, dishIngredientsEn, eatenMeals, eatenTotals, fold, headline, libraryItem, restoreEaten, searchDishes, stillEaten, sumItems, realRecipe, realWeek, weekShopping, checkDay, previewRebalance, withOverride } from "../src/app/real-week";
 
 describe("app real week", () => {
   it("builds seven days from the library and the same seed gives the same week", () => {
@@ -139,5 +139,29 @@ describe("adjusting a logged dish", () => {
     const it = { ...adjustedItem("pho_bo", 1, { rice_noodle: 0.5 })!, lv: { rice_noodle: 0.5 } } as never;
     const [m] = eatenMeals(undefined, [], { lunch: [it] });
     expect(Object.keys(m!.items![0]!).sort()).toEqual(["carbs", "fiber", "id", "kcal", "name", "portion", "protein"]);
+  });
+});
+
+describe("rebalancing the rest of today", () => {
+  const w = realWeek(2000, 110, 7)!;
+  const day = w.days[0]!;
+  const first = day.meals[0]!.meal;
+  const big = { [first]: [{ name: "Ăn ngoài", portion: 1, kcal: 1400, protein: 20, carbs: 150, fiber: 2 }] };
+
+  it("flags a day that a big meal out pushed over, and leaves an on-plan day alone", () => {
+    expect(checkDay(day, [], {}, { kcal: 2000, protein: 110 })!.matters).toBe(false);
+    const c = checkDay(day, [first], big, { kcal: 2000, protein: 110 })!;
+    expect(c.matters).toBe(true);
+    expect(c.gap.kcal).toBeGreaterThan(0);
+    expect(c.left).not.toContain(first);
+  });
+
+  it("previews smaller portions that narrow the gap, touching only meals not eaten", () => {
+    const before = checkDay(day, [first], big, { kcal: 2000, protein: 110 })!;
+    const p = previewRebalance(day, [first], big, { kcal: 2000, protein: 110 }, "portions")!;
+    expect(Object.keys(p.override)).not.toContain(first);
+    expect(Math.abs(p.gap.kcal)).toBeLessThan(Math.abs(before.gap.kcal));
+    const after = withOverride(day, p.override)!;
+    expect(after.meals.find((m) => m.meal === first)).toEqual(day.meals.find((m) => m.meal === first));
   });
 });
