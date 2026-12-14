@@ -165,3 +165,18 @@ describe("rebalancing the rest of today", () => {
     expect(after.meals.find((m) => m.meal === first)).toEqual(day.meals.find((m) => m.meal === first));
   });
 });
+
+describe("meal balance", () => {
+  it("keeps every meal between a tenth and half of the day", { timeout: 60000 }, () => {
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const w = realWeek(2080, 128, seed)!;
+      for (const d of w.days) {
+        for (const m of d.meals) {
+          const share = m.items.reduce((s, i) => s + i.kcal, 0) / d.kcal;
+          expect(share).toBeGreaterThan(0.1);
+          expect(share).toBeLessThan(0.5);
+        }
+      }
+    }
+  });
+});
