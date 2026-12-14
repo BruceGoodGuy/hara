@@ -3,9 +3,11 @@ import { dishRows, type DishKind } from "./dishes";
 import { ingredients, type Ingredient } from "./ingredients";
 import { stepRows } from "./steps";
 import { moreRows } from "./more";
+import { more2Rows } from "./more2";
 
-const allDishRows = [...dishRows, ...moreRows.map(([a, b, c, d, e, f]) => [a, b, c, d, e, f] as const)];
-const allStepRows: (readonly [string, string])[] = [...stepRows, ...moreRows.map((r) => [r[0], r[6]] as const)];
+const extraRows = [...moreRows, ...more2Rows];
+const allDishRows = [...dishRows, ...extraRows.map(([a, b, c, d, e, f]) => [a, b, c, d, e, f] as const)];
+const allStepRows: (readonly [string, string])[] = [...stepRows, ...extraRows.map((r) => [r[0], r[6]] as const)];
 
 export { ingredients, type Ingredient } from "./ingredients";
 export type { DishKind } from "./dishes";
