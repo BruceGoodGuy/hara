@@ -145,6 +145,26 @@ describe("/v1/me", () => {
     expect(raw("HEALTH_DB").prepare("SELECT COUNT(*) AS n FROM meal_days").get()).toEqual({ n: 0 });
   });
 
+  it("keeps what was actually eaten (library dishes and typed-in entries) inside the encrypted blob", async () => {
+    const s = await signIn();
+    await grantHealth(s);
+    const items = [
+      { id: "pho_bo", name: "Phở bò", portion: 1.5, kcal: 780, protein: 48, carbs: 105, fiber: 6 },
+      { name: "Trà sữa trân châu", portion: 1, kcal: 350, protein: 4, carbs: 60, fiber: 0 },
+    ];
+    const day = { meals: [{ meal: "breakfast", dishIds: ["pho_bo"], kcal: 1130, protein: 52, carbs: 165, fiber: 6, items }] };
+    expect((await call(s, "PUT", "/me/meals/2026-12-10", day)).status).toBe(204);
+    const stored = raw("HEALTH_DB").prepare("SELECT value_enc FROM meal_days").get() as { value_enc: string };
+    expect(stored.value_enc).not.toContain("Trà sữa");
+    const list = (await (await call(s, "GET", "/me/meals?from=2026-12-10&to=2026-12-10")).json()) as { days: unknown };
+    expect(list.days).toEqual([{ day: "2026-12-10", ...day }]);
+    const bad = (it: object) => call(s, "PUT", "/me/meals/2026-12-10", { meals: [{ ...day.meals[0], items: [it] }] });
+    expect((await bad({ name: "", portion: 1, kcal: 1, protein: 0, carbs: 0, fiber: 0 })).status).toBe(422);
+    expect((await bad({ name: "x".repeat(61), portion: 1, kcal: 1, protein: 0, carbs: 0, fiber: 0 })).status).toBe(422);
+    expect((await bad({ name: "a", portion: 0, kcal: 1, protein: 0, carbs: 0, fiber: 0 })).status).toBe(422);
+    expect((await bad({ name: "a", portion: 1, kcal: 1, protein: 0, carbs: 0, fiber: 0, note: "x" })).status).toBe(422);
+  });
+
   it("validates meals and keeps them per user", async () => {
     const a = await signIn("a@example.com");
     const b = await signIn("b@example.com");

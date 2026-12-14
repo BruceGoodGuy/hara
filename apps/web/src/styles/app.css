@@ -473,3 +473,31 @@ svg.i.s{width:18px;height:18px}
 .hconsent .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
 .hconsent button{font:inherit;font-weight:600;border-radius:12px;padding:10px 14px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .hconsent button.yes{background:var(--co);border-color:var(--co);color:#fff}
+/* ---- what was actually eaten: meal header, swap sheet, own-dish form ---- */
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
+.mbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mbtns .btn{min-height:40px}
+.swate .thumb{background:var(--cos)}
+.swmine{display:grid;place-items:center;width:100%;height:100%;color:var(--co)}
+.swplan{margin:4px 0 0;padding-left:2px}
+.shhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shhead .h2{flex:1}
+.swempty{padding:10px 0 2px}
+.swi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.swi .g{min-width:0}
+.swi .ib{width:40px;height:40px;flex:none}
+.swq{min-width:34px;text-align:center;font:600 20px var(--fn)}
+.swfoot{position:sticky;bottom:calc(-22px - var(--safeb));margin:14px -20px calc(-22px - var(--safeb));padding:12px 20px calc(16px + var(--safeb));background:var(--surface);border-top:1px solid var(--line)}
+.swfoot .btn[disabled]{opacity:.45}
+.manl{display:block;margin:18px 0 8px;font:600 14px var(--fu);color:var(--ink2)}
+.kbig{display:flex;align-items:baseline;gap:8px;padding:6px 18px;border-radius:20px;border:1.5px solid var(--line2);background:var(--bg)}
+.kbig input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:600 52px/1.1 var(--fn);padding:0;outline:none}
+.kbig span{font:600 18px var(--fu);color:var(--ink3)}
+.kbig:focus-within,.mtile:focus-within{border-color:var(--co);box-shadow:0 0 0 3px var(--cos)}
+#mn-hint{margin-top:6px}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mtile{display:block;padding:10px 12px 8px;border-radius:16px;border:1.5px solid var(--line2);background:var(--bg)}
+.mtin{display:flex;align-items:baseline;gap:4px}
+.mtin input{width:100%;min-width:0;border:0;background:none;color:var(--ink);font:600 30px/1.15 var(--fn);padding:0;outline:none}
+.mtin span{font:600 14px var(--fu);color:var(--ink3)}
+.manerr{margin-top:12px;color:light-dark(#B3261E,#FF8A80);font:600 14px var(--fu)}
