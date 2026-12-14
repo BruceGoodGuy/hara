@@ -35,7 +35,30 @@ function* rows(path: string): Generator<string[]> {
 
 // Ingredients whose SR description is not confirmed yet: keywords (case-insensitive substrings).
 const SEARCH: Record<string, string[]> = {
-  // id: ["keyword", "a|b"] — "a|b" means either keyword. Empty: every ingredient is matched.
+  // "a|b" means either keyword.
+  instant_noodle: ["ramen"],
+  cola: ["cola"],
+  ice_cream: ["ice cream", "vanilla"],
+  pate: ["pate"],
+  mayonnaise: ["mayonnaise"],
+  coffee: ["coffee, brewed"],
+  tea: ["tea, black, brewed"],
+  butter: ["butter, salted"],
+  wheat_flour: ["wheat flour, white, all-purpose"],
+  durian: ["durian"],
+  seaweed: ["wakame"],
+  loofah: ["dishcloth|towelgourd"],
+  bottle_gourd: ["calabash"],
+  jicama: ["jicama"],
+  snail: ["snail"],
+  frog: ["frog"],
+  goat: ["goat"],
+  eel: ["eel"],
+  chicken_wing: ["chicken", "wing", "raw"],
+  coconut_meat: ["coconut meat"],
+  lychee: ["litchi"],
+  longan: ["longan"],
+  guava: ["guava"],
 };
 
 const dir = process.argv[2];
@@ -77,6 +100,7 @@ for (const [id, keys] of Object.entries(SEARCH)) {
   searchHits.set(id, hits);
   for (const d of hits) searchFdc.add(descToFdc.get(d) ?? "");
 }
+for (const list of suggestions.values()) for (const d of list) searchFdc.add(descToFdc.get(d) ?? "");
 const searchValues = new Map<string, Partial<Record<Field, number>>>();
 
 const byNutrient = new Map<string, Field>(Object.entries(NUTRIENTS).map(([field, nid]) => [nid, field as Field]));
@@ -94,7 +118,7 @@ for (const i of ingredients) {
   const o = official.get(i.id);
   if (!o) {
     console.log(`${i.id}: NOT FOUND "${i.usda}"`);
-    for (const d of suggestions.get(i.id) ?? []) console.log(`    candidate: ${d}`);
+    for (const d of suggestions.get(i.id) ?? []) console.log(`    candidate: ${d}: ${JSON.stringify(searchValues.get(descToFdc.get(d) ?? ""))}`);
     continue;
   }
   const as = matchedAs.get(i.id);
