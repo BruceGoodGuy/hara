@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { conditionsFromMed, dayTotals, dishIngredientsEn, eatenMeals, eatenTotals, fold, headline, libraryItem, restoreEaten, searchDishes, stillEaten, sumItems, realRecipe, realWeek, weekShopping } from "../src/app/real-week";
+import { adjustedItem, conditionsFromMed, dishParts, dayTotals, dishIngredientsEn, eatenMeals, eatenTotals, fold, headline, libraryItem, restoreEaten, searchDishes, stillEaten, sumItems, realRecipe, realWeek, weekShopping } from "../src/app/real-week";
 
 describe("app real week", () => {
   it("builds seven days from the library and the same seed gives the same week", () => {
@@ -117,5 +117,27 @@ describe("app real week", () => {
     const back = restoreEaten(day, saved);
     expect(back.ate.sort()).toEqual([...ate].sort());
     expect(back.swaps).toEqual(swaps);
+  });
+});
+
+describe("adjusting a logged dish", () => {
+  it("recomputes numbers from the ingredient table when parts change, and names what changed", () => {
+    const base = adjustedItem("pho_bo", 1, {})!;
+    expect(base.name).toBe("Phở bò tái");
+    expect(Math.abs(base.kcal - libraryItem("pho_bo", 1)!.kcal)).toBeLessThanOrEqual(1);
+    const more = adjustedItem("pho_bo", 1, { rice_noodle: 1.5, "+oil": 1 })!;
+    expect(more.kcal).toBeGreaterThan(base.kcal + 80);
+    expect(more.name).toBe("Phở bò tái (nhiều bún/bánh phở, thêm nước béo)");
+    const none = adjustedItem("pho_bo", 1, { beef_lean: 0 })!;
+    expect(none.protein).toBeLessThan(base.protein);
+    expect(adjustedItem("pho_bo", 1, { beef_lean: 0 }, "en")!.name).toMatch(/^Phở bò tái \(no /);
+    expect(dishParts("pho_bo").map((p) => p.id)).toContain("rice_noodle");
+    expect(adjustedItem("nope", 1, {})).toBeNull();
+  });
+
+  it("sends only the item fields the API accepts", () => {
+    const it = { ...adjustedItem("pho_bo", 1, { rice_noodle: 0.5 })!, lv: { rice_noodle: 0.5 } } as never;
+    const [m] = eatenMeals(undefined, [], { lunch: [it] });
+    expect(Object.keys(m!.items![0]!).sort()).toEqual(["carbs", "fiber", "id", "kcal", "name", "portion", "protein"]);
   });
 });
