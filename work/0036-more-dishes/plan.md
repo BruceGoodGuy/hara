@@ -18,3 +18,7 @@ Dishes that use a stand-in ingredient (flagged for review):
 - chả lụa, bò viên, chả cá, nem nướng: made from lean meat or fish plus tapioca, not a factory product.
 - bò nướng lá lốt: the leaf is not counted. Rau răm and similar herbs in small amounts are not counted.
 - Beer and other alcohol are left out: alcohol energy does not fit the macro check yet.
+
+## Amendment 2026-12-14: merged with PR #39 (work/0032)
+- main gained 114 dishes in `more.ts` while this PR was open. 48 of this PR's dishes were the same dish (same id or same title, e.g. cháo tôm, xôi xéo, bánh khọt, nước dừa). They are dropped here and main's version is kept. 113 dishes remain from this PR. Library total: 153 + 114 + 113 = 380.
+- `packages/core/src/menu.ts`: CANDIDATES_PER_DAY 8 → 12. With 380 dishes the random day draws hit the 2000 kcal / 140 g protein / all-conditions case one day short of the 90% bar (31 of 35). Trying 12 candidate days instead of 8 restores it without loosening the test. Pure function, about 1.5× the per-day fitting work, no I/O.

@@ -58,7 +58,7 @@ export interface WeekMenu {
 }
 
 export const SNACK_FROM_KCAL = 2400;
-const CANDIDATES_PER_DAY = 8;
+const CANDIDATES_PER_DAY = 12;
 
 export class MenuError extends Error {
   constructor(public readonly code: "not_enough_dishes", message: string) {
