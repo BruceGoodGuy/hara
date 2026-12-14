@@ -428,6 +428,8 @@ SH.swap=()=>{const nm=A(MEALN[st.swm]||MEALN.snack),t=sumItems(st.swt||[]),had=!
  <div class="manf">
  <label class="manl" for="mn-name">${L('Tên món','Dish')}</label>
  <input class="field" id="mn-name" maxlength="60" autocomplete="off" placeholder="${L('Ví dụ: bún bò ở quán đầu hẻm','For example: noodle soup from the corner shop')}" value="${escH(st.swmf.name||'')}">
+ ${H().estimate?`<button class="btn bsec full swai" data-a="swai" ${st.swmf.busy?'disabled aria-busy="true"':''}>${AI()}${st.swmf.busy?L('AI đang ước tính…','AI is estimating…'):L('Để AI ước tính từ tên món','Let AI estimate from the name')}</button>`:''}
+ ${st.swmf.ai?`<p class="sm c3 swaino">${AI()} ${L('Ước tính từ: ','Estimated from: ')}${st.swmf.ai}. ${L('Bạn sửa số được trước khi thêm.','You can change the numbers before adding.')}</p>`:''}
  <label class="manl" for="mn-kcal">${L('Năng lượng của phần bạn ăn','Energy of what you ate')}</label>
  <div class="kbig"><input id="mn-kcal" inputmode="decimal" autocomplete="off" placeholder="0" value="${escH(st.swmf.kcal||'')}" aria-describedby="mn-hint"><span>kcal</span></div>
  <p class="sm c3" id="mn-hint">${L('Lấy trên bao bì, hoặc ước lượng: một chén cơm khoảng 200 kcal.','From the label, or a guess: a bowl of rice is about 200 kcal.')}</p>
@@ -913,6 +915,8 @@ const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  case 'swp':{const [i,d]=v.split(':'),it=(st.swt||[])[+i];if(it&&it.id){const p=Math.max(0.5,Math.min(10,it.portion+ +d));st.swt[+i]=libraryItem(it.id,p)||it}swRefresh();break}
  case 'swdel':(st.swt||[]).splice(+v,1);swRefresh();break;
  case 'swman':st.swman=v==='1';st.swmf=st.swmf||{};renderSheet();if(st.swman)$('#mn-name')?.focus();break;
+ case 'swai':{const f=st.swmf=st.swmf||{},name=String(($('#mn-name')||{}).value||'').trim();if(f.busy)break;if(name.length<2){f.err=L('Nhập tên món, kèm lượng nếu nhớ, để AI ước tính.','Type the dish, with the amount if you remember, so AI can estimate it.');renderSheet();$('#mn-name')?.focus();break}
+  f.busy=true;f.err='';renderSheet();Promise.resolve(H().estimate(name)).then(r=>{const g=st.swmf;if(!g||st.sheet!=='swap'||!st.swman)return;g.busy=false;if(!r||r.error!==undefined){g.err=r&&r.error||'';g.ai=''}else{const d=x=>String(Math.round(x*10)/10).replace('.',L(',','.'));g.kcal=String(Math.round(r.kcal));g.protein=d(r.protein);g.carbs=d(r.carbs);g.fiber=d(r.fiber);g.ai=r.lines;g.err=''}renderSheet()});break}
  case 'swmanok':{const f=st.swmf=st.swmf||{},name=String(($('#mn-name')||{}).value||'').trim(),k=swNum('mn-kcal'),p=swNum('mn-protein'),c=swNum('mn-carbs'),fb=swNum('mn-fiber');
   f.err=!name?L('Bạn đặt tên món để sau còn nhận ra.','Give the dish a name so you can recognise it later.'):!(k>=1&&k<=5000)?L('Nhập năng lượng từ 1 đến 5.000 kcal.','Enter energy from 1 to 5,000 kcal.'):[p,c,fb].some(x=>!(x>=0&&x<=800))?L('Đạm, tinh bột và chất xơ là số gam từ 0 đến 800.','Protein, carbs and fiber are grams from 0 to 800.'):'';
   if(f.err){renderSheet();break}

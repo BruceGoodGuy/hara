@@ -12,6 +12,7 @@ import { onAuthError } from "../auth/routes";
 import { requireSession, sameOrigin } from "../auth/session";
 import { appLimits, USER_LIMITS } from "../quota/limits";
 import { DISH_ESTIMATE_VND, writeDish, type DishDraft, type DishWriter } from "../ai/dish";
+import { ESTIMATE_VND, estimateDish, type DishEstimator, type EstimateDraft } from "../ai/estimate";
 
 /**
  * /v1/ai/* — features that call a language model. Order of checks (docs/architecture.md §7):
@@ -27,6 +28,12 @@ let writer: DishWriter = writeDish;
 /** Tests swap the model call for a fake; production always uses writeDish. */
 export const setDishWriter = (w: DishWriter) => {
   writer = w;
+};
+
+let estimator: DishEstimator = estimateDish;
+/** Tests swap the model call for a fake; production always uses estimateDish. */
+export const setEstimator = (e: DishEstimator) => {
+  estimator = e;
 };
 
 const Id = z.string().regex(/^[a-z0-9_]{1,40}$/);
@@ -135,6 +142,79 @@ ai.post("/dishes", sameOrigin, async (c: Context<AppContext>) => {
       steps: dish.steps,
       kcal: dish.nutrition.kcal, protein: dish.nutrition.protein_g, carbs: dish.nutrition.carbs_g,
       fat: dish.nutrition.fat_g, fiber: fiber_g, flags,
+    },
+  });
+});
+
+/** Checks the model's breakdown; returns null when it can't be used. */
+export function checkEstimate(d: EstimateDraft) {
+  if (!d.is_food) return null;
+  const lines = d.ingredients.map((i) => ({ ingredientId: i.id, grams: Math.round(i.grams) }));
+  if (lines.length < 1 || lines.length > 12) return null;
+  if (lines.some((l) => !ingredientById(l.ingredientId) || !(l.grams >= 1 && l.grams <= 2000))) return null;
+  if (new Set(lines.map((l) => l.ingredientId)).size !== lines.length) return null;
+  return { lines, nutrition: recipeNutrition(lines, 1, ingredientById) };
+}
+
+const EstimateBody = z.strictObject({ text: z.string().trim().min(2).max(120).refine((t) => !URLISH.test(t)) });
+
+/**
+ * Estimates kcal and macros for a dish the person ate that isn't in the library. Same checks as
+ * /dishes; counts against the spend caps only (kind "other"). Nothing is stored: the person
+ * reviews the numbers and saves them into their own encrypted meal log.
+ */
+ai.post("/estimate", sameOrigin, async (c: Context<AppContext>) => {
+  const raw = c.req.header("content-type")?.startsWith("application/json") ? await c.req.json().catch(() => undefined) : undefined;
+  const body = EstimateBody.safeParse(raw ?? {});
+  if (!body.success) return problem(c, 422, "validation_failed", "Type the dish you ate", "text");
+  const { DB, QUOTA, ANTHROPIC_API_KEY } = c.env;
+  if (!DB) throw new NotConfiguredError("DB");
+  const userId = c.get("userId")!;
+  const core = forUser(DB, userId);
+
+  const consent = await core.first("SELECT 1 AS ok FROM consents WHERE user_id = ?1 AND purpose = 'ai_processing' AND revoked_at IS NULL");
+  if (!consent) return problem(c, 403, "consent_required", "Turn on AI processing consent to get AI estimates");
+  if (!ANTHROPIC_API_KEY) throw new NotConfiguredError("ANTHROPIC_API_KEY");
+  if (!QUOTA) throw new NotConfiguredError("QUOTA");
+
+  const sub = await core.first<{ status: string }>("SELECT status FROM subscriptions WHERE user_id = ?1");
+  if (sub?.status === "expired") return problem(c, 402, "subscription_required", "AI estimates need an active plan");
+  const limits = USER_LIMITS[sub?.status === "active" ? "active" : "trial"];
+
+  const id = `est_${randomToken(12)}`;
+  const userLedger = QUOTA.getByName(`user:${userId}`);
+  const appLedger = QUOTA.getByName("app:global");
+  const reservation = { id, kind: "other" as const, estimateVnd: ESTIMATE_VND };
+  const u = (await userLedger.reserve(reservation, limits)) as ReserveResult;
+  if (!u.ok) return problem(c, 429, "quota_exceeded", "No AI estimates left in this period");
+  const a = (await appLedger.reserve(reservation, appLimits(c.env.AI_BUDGET_VND))) as ReserveResult;
+  if (!a.ok) {
+    await userLedger.release(id);
+    return problem(c, 429, "quota_exceeded", "AI estimates are paused for now");
+  }
+
+  let cost = 0;
+  let est: ReturnType<typeof checkEstimate> = null;
+  try {
+    const out = await estimator(ANTHROPIC_API_KEY, c.env.AI_GATEWAY_URL, body.data.text);
+    cost = out.costVnd;
+    est = out.draft ? checkEstimate(out.draft) : null;
+  } catch {
+    await Promise.all([userLedger.release(id), appLedger.release(id)]);
+    return problem(c, 502, "ai_unavailable", "The AI service did not answer. Try again later.");
+  }
+  await Promise.all([userLedger.settle(id, cost), appLedger.settle(id, cost)]);
+  if (!est) return problem(c, 502, "ai_unusable", "The AI could not break this dish down. Type the numbers instead.");
+  await audit(c, "ai.estimate", { type: "user", id: userId });
+  const n = est.nutrition;
+  return c.json({
+    estimate: {
+      ai: true,
+      lines: est.lines.map((l) => {
+        const i = ingredientById(l.ingredientId)!;
+        return { id: l.ingredientId, vi: i.name_vi, en: i.name_en, grams: l.grams };
+      }),
+      kcal: n.kcal, protein: n.protein_g, carbs: n.carbs_g, fiber: n.fiber_g,
     },
   });
 });
