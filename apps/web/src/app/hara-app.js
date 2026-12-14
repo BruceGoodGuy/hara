@@ -839,7 +839,7 @@ const SCR=[['obstart',L('Đăng ký, người mới','Sign-up, new user'),1],['t
 /* render */
 let timerId=null;
 const render=()=>{const s=st.scr;$('#screen').innerHTML=S[s]();chrome();renderSheet();if($('#rulob'))initRuler('rulob')};
-const go=s=>{if(st.scr!==s)st.back=st.scr;st.scr=s;st.sheet=null;if(location.hash.slice(1)!==s)history.replaceState(null,'','#'+s);render();$('#screen').scrollTop=0};
+const go=s=>{if(st.scr!==s)st.back=st.scr;st.scr=s;st.sheet=null;if(location.hash.slice(1)!==s)history.replaceState(null,'','#'+s);render();$('#screen').scrollTop=0;scrollTo(0,0)};
 const chrome=()=>{R0.lang=st.lang;const dark=R0.dataset.theme?R0.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
  $('#lbl').textContent=H().signedIn?.()?L('Tài khoản của bạn','Your account'):L('Bản thử nghiệm, dữ liệu mẫu','Preview, sample data');$('#blang').textContent=st.lang==='vi'?'EN':'VI';$('#blang').setAttribute('aria-label',L('Chuyển sang tiếng Anh','Switch to Vietnamese'));
  $('#btheme').innerHTML=ic(dark?'sun':'moon');$('#btheme').setAttribute('aria-label',dark?L('Giao diện sáng','Light mode'):L('Giao diện tối','Dark mode'));};

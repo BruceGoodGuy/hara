@@ -37,11 +37,12 @@ describe("design", () => {
     expect(css).not.toMatch(/(^|\})\.tb\{[^}]*height:44px/);
   });
 
-  it("on phones the app frame is pinned to the viewport, so the tab bar stays at the bottom", () => {
+  it("on phones the page scrolls and the tab bar is fixed to the screen edge", () => {
     const css = readFileSync(at("src/styles/app.css"), "utf8");
     const phone = css.match(/@media \(max-width:979\.98px\)\{([\s\S]*?)\n\}/)?.[1] ?? "";
-    expect(phone).toMatch(/\.device\{[^}]*position:fixed[^}]*bottom:0/);
-    expect(phone).toMatch(/html,body\{[^}]*overflow:hidden/);
+    expect(phone).toMatch(/\.tabs,\.sheet\{position:fixed\}/);
+    expect(phone).toMatch(/\.screen\{position:static;overflow:visible\}/);
+    expect(phone).not.toMatch(/html,body\{[^}]*overflow:hidden/);
     expect(css).toMatch(/\.tabs\{position:absolute;[^}]*bottom:0/);
   });
 
