@@ -7,7 +7,7 @@
 import { weightTrend } from "@hara/core";
 import {
   dailySeries, fromApi, loadMeals, loadProfile, loadWeighIns, localDay, logout, me, requestAiDish, saveMeals,
-  saveProfile, saveWeighIn, screenTargets, setAiConsent, setHealthConsent, toApi, type AiDish, type ScreenProfile,
+  requestAiEstimate, saveProfile, saveWeighIn, screenTargets, setAiConsent, setHealthConsent, toApi, type AiDish, type ScreenProfile,
   type WeighIn,
 } from "./account";
 import { eatenMeals, restoreEaten, type RealDay, type Swaps } from "./real-week";
@@ -58,6 +58,36 @@ async function askAiDish(likeId: string) {
   aiDishes.set(r.dish.id, r.dish);
   (a.st as { rr?: unknown }).rr = { id: r.dish.id, s: 1 };
   a.go("rrec");
+}
+
+/** Turns on AI consent through the same dialog as AI dishes; true once it is on. */
+function askAiConsent(): Promise<boolean> {
+  if (aiConsent) return Promise.resolve(true);
+  const d = document.getElementById("aiconsent") as HTMLDialogElement | null;
+  if (!d) return Promise.resolve(false);
+  return new Promise((done) => {
+    d.onclose = async () => {
+      if (d.returnValue !== "yes") return done(false);
+      aiConsent = await setAiConsent(true);
+      done(aiConsent);
+    };
+    d.showModal();
+  });
+}
+
+/** AI estimate for a typed-in dish. Ingredient names come from the library, numbers from packages/core. */
+async function estimate(text: string) {
+  const t = device();
+  if (!account) return { error: t.aiSignin ?? "" };
+  if (!(await askAiConsent())) return { error: "" };
+  const r = await requestAiEstimate(text);
+  if ("error" in r) {
+    const e = r.error === "quota_exceeded" ? t.aiQuota : r.error === "not_configured" ? t.aiOff : r.error === "ai_unusable" ? t.aiEstimateUnusable : t.aiError;
+    return { error: e ?? "" };
+  }
+  const lang = document.documentElement.lang === "en" ? "en" : "vi";
+  const e = r.estimate;
+  return { kcal: e.kcal, protein: e.protein, carbs: e.carbs, fiber: e.fiber, lines: e.lines.map((l) => `${esc(lang === "en" ? l.en : l.vi)} ${Math.round(l.grams)} g`).join(", ") };
 }
 
 function aiRecipe(id: string, servings: number) {
@@ -155,6 +185,7 @@ function askConsent(then: () => Promise<void>) {
   ate: (day: RealDay | undefined, eaten: string[], swaps?: Swaps) => void keepMeals(day, eaten, swaps),
   aiDish: (likeId: string) => void askAiDish(likeId),
   aiRecipe,
+  estimate,
   aiIngredientsEn: (id: string) => aiDishes.get(id)?.lines.map((l) => l.en) ?? null,
   targets: (p: ScreenProfile, _w: number, blocked: boolean) => screenTargets(p, weightKg, blocked),
   count: () => history.filter((w) => w.day > localDay(new Date(Date.now() - 28 * 86_400_000))).length,

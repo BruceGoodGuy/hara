@@ -1,7 +1,10 @@
-// Real data for the /app screens: the week from the @hara/core planner and the 153-dish library.
+// Real data for the /app screens: the week from the @hara/core planner and the dish library.
 // Everything runs in the browser. Nothing is stored or sent, so health conditions never leave the device.
-import { MenuError, planWeek, scaleIngredients, type Condition, type MenuMeal } from "@hara/core";
+import { MenuError, planWeek, recipeNutrition, scaleIngredients, type Condition, type MenuMeal } from "@hara/core";
 import { dishes, ingredientById, menuDishes, type LibraryDish } from "@hara/library";
+
+/** How many dishes the library holds, for copy like "search 267 dishes". */
+export const LIB_N = dishes.length;
 
 const byId = new Map<string, LibraryDish>(dishes.map((d) => [d.id, d]));
 
@@ -175,6 +178,58 @@ export function libraryItem(id: string, portion = 1): LogItem | null {
   return { id, name: d.title, portion, kcal: Math.round(n.kcal * portion), protein: r1(n.protein_g * portion), carbs: r1(n.carbs_g * portion), fiber: r1(n.fiber_g * portion) };
 }
 
+/** How much of one ingredient was in what they ate, relative to the recipe: 0 none, 0.5 less, 1 as written, 1.5 more. */
+export type Levels = Record<string, number>;
+/** Extras people often add that aren't in the recipe: grams per "one more" step. */
+export const EXTRAS: { id: string; grams: number; vi: string; en: string }[] = [
+  { id: "oil", grams: 10, vi: "nước béo", en: "fatty broth" },
+  { id: "egg", grams: 50, vi: "trứng", en: "egg" },
+];
+
+/** The ingredients of a library dish for one serving, for the "adjust" view. */
+export function dishParts(id: string): { id: string; vi: string; en: string; grams: number }[] {
+  const d = byId.get(id);
+  if (!d) return [];
+  return d.lines.map((l) => {
+    const i = ingredientById(l.ingredientId)!;
+    return { id: l.ingredientId, vi: i.name_vi, en: i.name_en, grams: l.grams };
+  });
+}
+
+/**
+ * A library dish at a portion with some ingredients changed (more noodles, less meat, extra
+ * fatty broth). Numbers are recomputed in packages/core from the ingredient table. Extras are
+ * keyed "+id" with a count. The name notes what changed, so the log still reads right later.
+ */
+export function adjustedItem(id: string, portion: number, levels: Levels, lang: "vi" | "en" = "vi"): LogItem | null {
+  const d = byId.get(id);
+  if (!d || !(portion >= 0.25 && portion <= 10)) return null;
+  const lines = d.lines
+    .map((l) => ({ ingredientId: l.ingredientId, grams: l.grams * portion * (levels[l.ingredientId] ?? 1) }))
+    .filter((l) => l.grams > 0);
+  const notes: string[] = [];
+  for (const x of EXTRAS) {
+    const n = levels[`+${x.id}`] ?? 0;
+    if (n > 0) {
+      const have = lines.find((l) => l.ingredientId === x.id);
+      if (have) have.grams += x.grams * n;
+      else lines.push({ ingredientId: x.id, grams: x.grams * n });
+      notes.push((lang === "en" ? "extra " : "thêm ") + (lang === "en" ? x.en : x.vi));
+    }
+  }
+  if (!lines.length) return null;
+  for (const l of d.lines) {
+    const v = levels[l.ingredientId];
+    if (v === undefined || v === 1) continue;
+    const i = ingredientById(l.ingredientId)!;
+    const nm = (lang === "en" ? i.name_en : i.name_vi).replace(/\s*\(.*?\)/g, "").replace(/, /g, "/").toLowerCase();
+    notes.unshift(v === 0 ? (lang === "en" ? `no ${nm}` : `không ${nm}`) : v < 1 ? (lang === "en" ? `less ${nm}` : `ít ${nm}`) : (lang === "en" ? `more ${nm}` : `nhiều ${nm}`));
+  }
+  const n = recipeNutrition(lines, 1, ingredientById);
+  const name = notes.length ? `${d.title} (${notes.join(", ")})` : d.title;
+  return { id, name: name.length > 60 ? name.slice(0, 59) + "…" : name, portion, kcal: n.kcal, protein: n.protein_g, carbs: n.carbs_g, fiber: n.fiber_g };
+}
+
 /** Lower case without Vietnamese marks, so "pho" finds "Phở". */
 export const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase().trim();
 
@@ -216,7 +271,7 @@ export function eatenMeals(day: RealDay | undefined, eaten: readonly string[], s
   for (const [meal, items] of Object.entries(swaps)) {
     if (!items.length) continue;
     const t = sumItems(items);
-    out.push({ meal, dishIds: items.flatMap((i) => (i.id ? [i.id] : [])), kcal: t.k, protein: t.p, carbs: t.c, fiber: t.f, items: items.map((i) => ({ ...i })) });
+    out.push({ meal, dishIds: items.flatMap((i) => (i.id ? [i.id] : [])), kcal: t.k, protein: t.p, carbs: t.c, fiber: t.f, items: items.map(({ id, name, portion, kcal, protein, carbs, fiber }) => ({ ...(id ? { id } : {}), name, portion, kcal, protein, carbs, fiber })) });
   }
   return out;
 }

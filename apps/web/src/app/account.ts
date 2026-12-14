@@ -219,3 +219,16 @@ export async function requestAiDish(likeDishId: string, f: Fetch = fetch): Promi
   const body = (await r.json().catch(() => null)) as { dish?: AiDish; code?: string } | null;
   return r.ok && body?.dish ? { dish: body.dish } : { error: body?.code ?? "error" };
 }
+
+export interface AiEstimate {
+  ai: true; lines: { id: string; vi: string; en: string; grams: number }[];
+  kcal: number; protein: number; carbs: number; fiber: number;
+}
+
+/** kcal and macros for a dish the person typed in, or the API's problem code. Sends only that text. */
+export async function requestAiEstimate(text: string, f: Fetch = fetch): Promise<{ estimate: AiEstimate } | { error: string }> {
+  const r = await f("/api/v1/ai/estimate", { method: "POST", headers: json, credentials: "same-origin", body: JSON.stringify({ text }) }).catch(() => null);
+  if (!r) return { error: "network" };
+  const body = (await r.json().catch(() => null)) as { estimate?: AiEstimate; code?: string } | null;
+  return r.ok && body?.estimate ? { estimate: body.estimate } : { error: body?.code ?? "error" };
+}

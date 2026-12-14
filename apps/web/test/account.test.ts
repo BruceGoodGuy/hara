@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeTargets } from "@hara/core";
-import { activityOf, dailySeries, fromApi, loadProfile, localDay, logout, me, requestAiDish, saveMeals, saveProfile, saveWeighIn, screenTargets, signedIn, toApi, withdrawAndDelete, type ScreenProfile } from "../src/app/account";
+import { activityOf, dailySeries, fromApi, loadProfile, localDay, logout, me, requestAiDish, requestAiEstimate, saveMeals, saveProfile, saveWeighIn, screenTargets, signedIn, toApi, withdrawAndDelete, type ScreenProfile } from "../src/app/account";
 
 const base: ScreenProfile = { age: 28, sex: "f", h: 160, w: 64, job: 0, train: 1, goal: "lose", lvl: 0, budget: 350000, avoid: ["ngò"], once: true };
 
@@ -126,6 +126,14 @@ describe("weigh-ins", () => {
     expect(ok.calls).toEqual(['POST /api/v1/ai/dishes {"likeDishId":"pho_bo"}']);
     const full = recorder(() => new Response(JSON.stringify({ code: "quota_exceeded" }), { status: 429 }));
     expect(await requestAiDish("pho_bo", full.f)).toEqual({ error: "quota_exceeded" });
+  });
+
+  it("asks for an AI estimate with only the dish text", async () => {
+    const ok = recorder(() => new Response(JSON.stringify({ estimate: { ai: true, kcal: 480, lines: [] } }), { status: 200 }));
+    expect(await requestAiEstimate("1 tô bún bò", ok.f)).toEqual({ estimate: { ai: true, kcal: 480, lines: [] } });
+    expect(ok.calls).toEqual(['POST /api/v1/ai/estimate {"text":"1 tô bún bò"}']);
+    const bad = recorder(() => new Response(JSON.stringify({ code: "ai_unusable" }), { status: 502 }));
+    expect(await requestAiEstimate("cái bàn", bad.f)).toEqual({ error: "ai_unusable" });
   });
 
   it("reads the health consent from the account", async () => {

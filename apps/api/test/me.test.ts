@@ -87,7 +87,8 @@ describe("/v1/me", () => {
     const stored = raw("HEALTH_DB").prepare("SELECT value_enc FROM weigh_ins").all() as { value_enc: string }[];
     expect(stored).toHaveLength(2);
     for (const r of stored) expect(r.value_enc).toMatch(/^f1\./);
-    expect(JSON.stringify(stored)).not.toContain("72");
+    // Ciphertext is base64url, so bare digits like "72" can show up by chance; a decimal point can't.
+    expect(JSON.stringify(stored)).not.toMatch(/72\.1|71\.9|"kg"/);
     const list = (await (await call(s, "GET", "/me/weigh-ins?from=2026-12-01&to=2026-12-31")).json()) as { weighIns: unknown };
     expect(list.weighIns).toEqual([{ day: "2026-12-10", kg: 72.1 }, { day: "2026-12-11", kg: 71.9 }]);
     const auditMeta = raw("AUDIT_DB").prepare("SELECT meta_json FROM audit_events WHERE action LIKE 'health.%'").all();
