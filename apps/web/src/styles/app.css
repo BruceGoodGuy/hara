@@ -444,12 +444,18 @@ svg.i.s{width:18px;height:18px}
 .notes,.bchrome,#bnotes{display:none!important}
 .top .home{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;margin-right:2px}
 .top .home svg{width:26px;height:26px}
-/* Phones: pin the app frame to the viewport instead of sizing it with 100dvh.
-   iOS (Safari and Home Screen apps) can report a dvh shorter than the screen,
-   which left the tab bar floating mid-screen with content showing below it. */
+/* Phones: the page itself scrolls, and the bars are fixed to the screen.
+   A nested scroller sized with 100dvh breaks on iOS when Safari's toolbar shows or hides:
+   the tab bar ended up mid-screen with content below it. Fixed bars follow the real screen edge. */
 @media (max-width:979.98px){
- html,body{height:100%;overflow:hidden;overscroll-behavior:none}
- .device{position:fixed;top:44px;left:0;right:0;bottom:0;height:auto}
+ .top{position:sticky;top:0;z-index:30}
+ .device{position:static;height:auto;min-height:calc(100dvh - 44px);overflow:visible}
+ .screen{position:static;overflow:visible}
+ .tabs,.sheet{position:fixed}
+ .scrim,.cook{position:fixed;inset:0}
+ .toast{position:fixed}
+ .ob{min-height:calc(100dvh - 44px)}
+ body:has(.scrim){overflow:hidden}
 }
 @media (min-width:980px){
  .top{display:flex}
