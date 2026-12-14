@@ -123,8 +123,8 @@ const IK=[['chicken','chicken'],['rice','rice'],['choy','greens'],['spinach','gr
 const ingKey=en=>{en=en.toLowerCase();const h=IK.find(x=>en.includes(x[0]));return h&&h[1]};
 const ingIc=(en,cls='ii')=>{const k=ingKey(en);return `<span class="${cls}">${k?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${icon(k,5,ING[k].r==='gar'?1.5:.95)}</svg>`:''}</span>`};
 const FOODK=[['noodles','beef','scallion'],['rice','pork','cucumber'],['bread','pork','carrot','cucumber'],null,['rice','chicken','scallion'],null,['egg'],null];
-const miniPlate=keys=>`<span class="mp"><svg viewBox="62 14 276 276" aria-hidden="true">${PLATE(compose(keys,4))}</svg></span>`;
-const plateSvg=(id,w=400,h=300,cls='ph')=>`<svg class="${cls}" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="var(--table)"/>${plateG(id)}</svg>`;
+const miniPlate=keys=>`<span class="mp"><svg viewBox="80 32 240 240" aria-hidden="true">${PLATE(compose(keys,4))}</svg></span>`;
+const plateSvg=(id,w=400,h=300,cls='ph')=>cls===''?`<svg viewBox="80 32 240 240" aria-hidden="true">${plateG(id)}</svg>`:`<svg class="${cls}" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="var(--table)"/>${plateG(id)}</svg>`;
 
 /* data */
 const T={k:2080,p:128,c:240,f:30},B={k:950,p:66,c:112,f:16};
