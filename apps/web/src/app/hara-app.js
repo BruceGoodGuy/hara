@@ -179,22 +179,20 @@ const tabs=on=>`<nav class="tabs" aria-label="${L('Điều hướng','Navigation
 /* screens */
 const S={};
 S.today=()=>{const t=tot(),T=tg(),left=st.show==='left',id=st.fresh&&!st.drew?'ga':PICKS[st.pick],r=REC[id],F=st.fresh;
- const cell=(k,name,cls,big)=>{const eaten=t[k],tg=T[k],rem=Math.max(0,tg-eaten),pct=Math.min(100,eaten/tg*100);return `<button class="cell ${big?'big1':''}" data-a="${F?'term:'+k:'show'}" aria-label="${name}"><span class="fill ${cls}" style="height:${pct.toFixed(0)}%"></span><span class="nm">${name}</span><span><span class="q">${left?rem:eaten}<span style="font-size:.5em"> g</span></span><br><span class="of">${F?hand(k,left?rem:eaten):`${left?L('còn','left'):L('đã ăn','eaten')}, ${L('mục tiêu','target')} ${tg} g`}</span></span></button>`};
  return `<div class="has-tabs">
 <div class="hdr"><div><div class="sm c3">${todayLbl()}, ${F?L('chào bạn','hi there'):L('chào Minh','morning, Minh')}</div><h1 class="h1 hbig">${L('Calo hôm nay','Today’s calories')}</h1></div><button class="av" data-go="me" aria-label="${L('Tài khoản','Account')}">${F?ic('user','s'):'M'}</button></div>
 <div class="pad">
  <div class="tgrid"><div>
- ${macroRow(t,T,left)}${F?`<button class="what" data-a="term:kcal">${L('kcal là gì?','What’s a kcal?')}</button>`:''}
+ <div style="display:flex;justify-content:flex-end;margin:0 0 6px">
+  <div class="seg" role="group" aria-label="${L('Cách hiện số','Show')}"><button class="${left?'on':''}" data-a="show:left">${L('Còn lại','Left')}</button><button class="${left?'':'on'}" data-a="show:eaten">${L('Đã ăn','Eaten')}</button></div>
+ </div>
+ ${macroRow(t,T,left,F)}${F?`<button class="what" data-a="term:kcal">${L('kcal là gì?','What’s a kcal?')}</button>`:''}
  ${F?day1():''}
  ${F&&!st.inst?`<button class="banner" data-a="install">${ic(st.dev==='web'?'download':'phone')}<span class="g"><span class="b">${st.dev==='web'?L('Cài Hara lên máy tính','Install Hara on this computer'):L('Thêm Hara vào màn hình chính','Add Hara to your Home Screen')}</span><span class="sm c2" style="display:block">${L('Mở như một app và nhận nhắc cân mỗi sáng.','Opens like an app and reminds you to weigh in each morning.')}</span></span>${ic('chevR','s c3')}</button>`:''}
  ${!st.checked&&!F?`<button class="banner" data-a="checkin">${ic('scale')}<span class="g"><span class="b">${L('Cân sáng nay','Weigh in')}</span><span class="sm c2" style="display:block">${L('Mất 10 giây, giúp chỉnh mục tiêu đúng hơn.','Takes 10 seconds and keeps your target accurate.')}</span></span>${ic('chevR','s c3')}</button>`:''}
  ${wRow()}
  ${todayMenu()}
- <div style="display:flex;justify-content:flex-end;margin-top:22px">
-  <div class="seg" role="group" aria-label="${L('Cách hiện số','Show')}"><button class="${left?'on':''}" data-a="show:left">${L('Còn lại','Left')}</button><button class="${left?'':'on'}" data-a="show:eaten">${L('Đã ăn','Eaten')}</button></div>
- </div>
- <div class="tray">${cell('p',L('Đạm','Protein'),'f-pro',1)}${cell('c',L('Tinh bột','Carbs'),'f-carb')}${cell('f',L('Chất xơ','Fibre'),'f-fib')}</div>
- ${F?`<p class="sm c3" style="margin-top:10px">${L('Chạm vào từng ngăn để xem đó là gì và ăn gì để đủ.','Tap a compartment to see what it means and what to eat.')}</p>`:''}<div class="insight" style="margin-top:18px;${F&&!st.health?'display:none':''}">${AI()}<p class="sm c2">${st.sleep==='low'?L('Garmin ghi bạn ngủ 5 giờ 40. Bữa trưa nên giữ đơn giản, ưu tiên đủ đạm.','Your Garmin shows 5 h 40 of sleep. Keep lunch simple and get the protein in.'):L('Ngủ đủ đêm qua. Chiều nay tập theo kế hoạch được.','You slept well. Train as planned this afternoon.')}</p></div>
+<div class="insight" style="margin-top:18px;${F&&!st.health?'display:none':''}">${AI()}<p class="sm c2">${st.sleep==='low'?L('Garmin ghi bạn ngủ 5 giờ 40. Bữa trưa nên giữ đơn giản, ưu tiên đủ đạm.','Your Garmin shows 5 h 40 of sleep. Keep lunch simple and get the protein in.'):L('Ngủ đủ đêm qua. Chiều nay tập theo kế hoạch được.','You slept well. Train as planned this afternoon.')}</p></div>
  
  </div><div>
  ${st.lunch&&!st.shared?`<button class="banner" data-a="sharego:ga" style="margin-top:22px">${ic('camera')}<span class="g"><span class="b">${L('Khoe món vừa nấu','Show off what you cooked')}</span><span class="sm c2" style="display:block">${L('Chụp ảnh thật, thêm số liệu, chia sẻ lên mạng xã hội.','Snap a photo, add your numbers and share it.')}</span></span>${ic('chevR','s c3')}</button>`:''}
@@ -348,7 +346,7 @@ const gapText=g=>{const a=[];if(Math.abs(g.kcal)>=50)a.push(g.kcal>0?L(`dư ${fm
 const nudge=()=>{if(!st.nudge||st.nd===TDK()||!Object.keys(SW()).length)return '';const c=checkDay(TD(),st.ate||[],SW(),TGT());if(!c||!c.matters)return '';const gt=gapText(c.gap);if(!gt)return '';
  return `<div class="nudge" role="status"><p class="sm" style="margin:0">${L(`Tính cả các bữa còn lại, hôm nay đang ${gt} so với mục tiêu.`,`Counting the meals still to come, today is ${gt} your target.`)}</p>${c.left.length?`<p class="sm c2" style="margin:6px 0 0">${L('Bạn có muốn cân lại các bữa còn lại không?','Would you like to rebalance the meals still to come?')}</p><div class="nbtns"><button class="btn bsec sm" data-a="rbp:swap">${L('Đổi món','Swap dishes')}</button><button class="btn bsec sm" data-a="rbp:portions">${L('Chỉnh phần ăn','Adjust portions')}</button><button class="what" data-a="nddis">${L('Để vậy','Leave it')}</button></div>`:`<p class="sm c2" style="margin:6px 0 0">${L('Hôm nay không còn bữa nào để cân lại.','No meals are left to rebalance today.')}</p><div class="nbtns"><button class="what" data-a="nddis">${L('Đã hiểu','Got it')}</button></div>`}</div>`};
 const pItem=i=>`${escH(i.title)}${i.portion!==1?` <span class="c3">× ${String(i.portion).replace('.',L(',','.'))}</span>`:''} <span class="c3">${fmt(i.kcal)} kcal, ${Math.round(i.protein)} g ${L('đạm','protein')}</span>`;
-const macroRow=(t,T,left)=>{const v=k=>left?Math.max(0,T[k]-t[k]):t[k];return `<div class="mrow" aria-label="${left?L('Còn lại hôm nay','Left today'):L('Đã ăn hôm nay','Eaten today')}">${[['k',L('Calo','Calories'),'kcal'],['p',L('Đạm','Protein'),'g'],['c',L('Tinh bột','Carbs'),'g'],['f',L('Chất xơ','Fibre'),'g']].map(([k,n,u])=>`<div><span class="sm c3">${n}</span><b class="n">${fmt(Math.round(v(k)))}<small>${u}</small></b></div>`).join('')}</div>`};
+const macroRow=(t,T,left,F)=>{const v=k=>left?Math.max(0,T[k]-t[k]):t[k],pc=k=>Math.min(100,Math.round(t[k]/T[k]*100));return `<div class="mrow" aria-label="${left?L('Còn lại hôm nay','Left today'):L('Đã ăn hôm nay','Eaten today')}">${[['k',L('Calo','Calories'),'kcal'],['p',L('Đạm','Protein'),'g'],['c',L('Tinh bột','Carbs'),'g'],['f',L('Chất xơ','Fibre'),'g']].map(([k,n,u])=>`<${F&&k!=='k'?`button data-a="term:${k}" type="button"`:'div'} class="mcl"><span class="sm c3">${n}</span><b class="n">${fmt(Math.round(v(k)))}<small>${u}</small></b><i class="mb" aria-hidden="true"><i style="width:${pc(k)}%"></i></i></${F&&k!=='k'?'button':'div'}>`).join('')}</div>`};
 const mealK=m=>{const sw=SW()[m.meal];return Math.round((sw||m.items).reduce((a,i)=>a+(i.kcal||0),0))};
 const todayMenu=()=>{const D=TD();if(!D)return '';return `<div style="margin-top:28px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="h2">${L('Thực đơn hôm nay','Today’s menu')}</h2><button class="what" data-go="week">${L('Cả tuần','Whole week')}</button></div>
  ${nudge()}<div class="mstack">${D.meals.map(m=>`<section class="mblk m-${m.meal}">${mealHead(m)}${mealBody(m)}</section>`).join('')}${D.meals.some(m=>m.meal==='snack')?'':snackBlock()}</div>
@@ -361,7 +359,7 @@ ${dHero(R.id,R.kcal,L('kcal mỗi phần','kcal a serving'),[[L('Đạm','Protei
  <h1 class="h1">${R.title}</h1>
  ${R.ai?`<p class="sm c3" style="margin-top:6px">${AI()} ${L('Món do AI viết riêng cho bạn. Calo và đạm do app tính từ nguyên liệu.','Dish written by AI for you. The app works out the calories and protein from the ingredients.')}</p>`:R.reviewed?'':`<p class="sm c3" style="margin-top:6px">${AI()} ${L('Công thức do AI soạn.','Recipe drafted by AI.')}</p>`}
  <p class="dmin c2"><b class="n">${R.minutes}</b> ${L('phút nấu','minutes to cook')}</p>
- <div class="serv"><div><div class="h3">${L('Số phần nấu','Servings to cook')}</div><div class="sm c3">${L('Lượng nguyên liệu tự đổi theo','Amounts update to match')}</div></div><div class="stepper"><button data-a="rserv:-0.25" aria-label="${L('Bớt một phần tư','A quarter fewer')}">${ic('minus','s')}</button><b>${rQty(R.servings)}</b><button data-a="rserv:0.25" aria-label="${L('Thêm một phần tư','A quarter more')}">${ic('plus','s')}</button></div></div>
+ <div class="serv"><div><div class="h3">${L('Số phần nấu','Servings to cook')}</div><div class="sm c3">${L('Lượng nguyên liệu tự đổi theo','Amounts update to match')}</div></div></div><div class="prul" role="group" aria-label="${L('Số phần nấu','Servings to cook')}">${[...new Set([...Array.from({length:20},(_,i)=>(i+1)/2),R.servings])].sort((x,y)=>x-y).map(v=>`<button class="rt${v===R.servings?' on':''}" data-a="rservset:${v}" aria-pressed="${v===R.servings}" aria-label="${rQty(v)} ${L('phần','servings')}"><b class="n">${rQty(v)}</b></button>`).join('')}</div>
  <h2 class="h2" style="margin-top:18px">${L('Nguyên liệu','Ingredients')}</h2>
  <div class="rows" style="margin-top:10px">${R.lines.map(g=>`<div class="r" style="min-height:48px">${ingIc(g.en)}<span class="g">${L(g.vi,g.en)}</span><span class="b">${gTxt(g.grams)}</span></div>`).join('')}</div>
  <h2 class="h2" style="margin-top:26px">${L('Cách làm','Method')}</h2>
@@ -383,11 +381,12 @@ S.rcook=()=>{const r=st.rr||{},R=rRec(r.id,r.s);if(!R||!R.steps.length)return S.
  <div style="flex:1"></div>
  <div class="cnav"><button class="btn ghost" data-a="rprev" ${i?'':'disabled style="opacity:.35"'}>${ic('chevL','s')}${L('Lùi','Back')}</button>${last?`<button class="btn go" data-a="rcookdone">${L('Xong','Done')}</button>`:`<button class="btn go" data-a="rnext">${L('Bước tiếp','Next step')}</button>`}</div>
 </section>`};
+const SHOPG=()=>[['veg',L('Rau, củ, quả','Vegetables and fruit')],['protein',L('Thịt, cá, trứng, đậu phụ','Meat, fish, eggs, tofu')],['starch',L('Cơm, bún, bánh, khoai','Rice, noodles, bread, tubers')],['season',L('Gia vị, nước chấm','Seasoning and sauces')],['other',L('Sữa, đậu, hạt, đồ uống','Dairy, beans, nuts, drinks')]];
 S.rshop=()=>{const W=rw(),it=W?weekShopping(W):[],ck=st.rck||{};return `<div>
 <div class="hdr" style="justify-content:flex-start;gap:6px"><button class="ib" data-go="week" aria-label="${L('Quay lại','Back')}">${ic('chevL')}</button><div><h1 class="h2">${L('Đi chợ cả tuần','Shopping for the week')}</h1><div class="sm c3">${rwRange()}</div></div></div>
 <div class="pad">
  <p class="sm c2">${W?L(`${it.length} nguyên liệu cho mọi món trong tuần, đã gồm phần nấu dư cho bữa trưa.`,`${it.length} ingredients for every dish this week, including extra cooked for lunch.`):L('Chưa có thực đơn tuần nên chưa có danh sách.','No week menu yet, so no list.')}</p>
- <div class="rows" style="margin-top:10px">${it.map(g=>{const on=!!ck[g.vi];return `<button class="r" data-a="rck:${g.vi}" aria-pressed="${on}" style="min-height:48px;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;${on?'opacity:.45':''}">${ingIc(g.en)}<span class="g" style="${on?'text-decoration:line-through':''}">${L(g.vi,g.en)}</span><span class="b">${gTxt(g.grams)}</span></button>`}).join('')}</div>
+ ${SHOPG().filter(([k])=>it.some(g=>g.group===k)).map(([k,nm])=>{const l=it.filter(g=>g.group===k);return `<h3 class="shg">${nm}<span class="sm c3"> ${l.length}</span></h3><div class="rows">${l.map(g=>{const on=!!ck[g.vi];return `<button class="r" data-a="rck:${g.vi}" aria-pressed="${on}" style="min-height:48px;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;${on?'opacity:.45':''}">${ingIc(g.en)}<span class="g" style="${on?'text-decoration:line-through':''}">${L(g.vi,g.en)}</span><span class="b">${gTxt(g.grams)}</span></button>`}).join('')}</div>`}).join('')}
  ${it.length?`<p class="sm c3" style="margin:12px 0 20px">${L('Cơm, xôi, bún và mì tính theo lượng đã nấu chín.','Rice, sticky rice and noodles are weighed cooked.')}</p>`:''}
 </div>
 </div>`};
@@ -938,7 +937,7 @@ const tripBanner=()=>st.fresh?'':`<button class="banner" data-a="tripgo">${ic('m
 const SCR=[['obstart',L('Đăng ký, người mới','Sign-up, new user'),1],['today',L('Hôm nay','Today')],['minh',L('Hôm nay, người dùng lâu','Today, long-time user'),1],['recipe',L('Công thức','Recipe')],['cook',L('Chế độ nấu','Cooking mode')],['checkin',L('Cân buổi sáng','Weigh-in'),1],['trend',L('Cân nặng, tự chỉnh khẩu phần','Weight and auto-adjust')],['share',L('Khoe món','Share a dish')],['taste',L('Khẩu vị','Taste'),1],['book',L('Món yêu thích','Favourites')],['week',L('Kế hoạch tuần','Week plan')],['market',L('Chợ quanh nhà','Local market')],['shop',L('Đi chợ, ghi giá','Shopping and prices')],['macro',L('Mục tiêu mỗi ngày','Daily targets')],['trip',L('Khoe hành trình','Share your journey'),1],['paywall',L('Gói tháng, dùng thử','Plan and trial')],['facts',L('Tiến bộ và mẹo','Progress and tips')],['usage',L('Lượt dùng AI','AI allowance')],['regenout',L('Hết lượt lập lại','Out of rebuilds'),1],['subtog',L('Đổi dùng thử, đã trả phí','Trial or paid view'),1]];
 /* render */
 let timerId=null;
-const render=()=>{const s=st.scr,el=$('#screen'),ch=s!==render.l;render.l=s;el.innerHTML=S[s]();if(ch){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}chrome();renderSheet();if($('#rulob'))initRuler('rulob')};
+const render=()=>{const s=st.scr,el=$('#screen'),ch=s!==render.l;render.l=s;el.innerHTML=S[s]();if(ch&&s==='rrec')requestAnimationFrame(rulC);if(ch){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}chrome();renderSheet();if($('#rulob'))initRuler('rulob')};
 const go=s=>{if(st.scr!==s)st.back=st.scr;st.scr=s;st.sheet=null;if(location.hash.slice(1)!==s)history[history.state&&history.state.hs?'replaceState':'pushState'](null,'','#'+s);render();$('#screen').scrollTop=0;scrollTo(0,0)};
 const chrome=()=>{R0.lang=st.lang;const dark=R0.dataset.theme?R0.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
  $('#lbl').textContent=H().signedIn?.()?L('Tài khoản của bạn','Your account'):L('Bản thử nghiệm, dữ liệu mẫu','Preview, sample data');$('#blang').textContent=st.lang==='vi'?'EN':'VI';$('#blang').setAttribute('aria-label',L('Chuyển sang tiếng Anh','Switch to Vietnamese'));
@@ -964,6 +963,7 @@ const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  case 'regenok':qU().rg++;RW.seed=rSeed();H().reseed?.(RW.seed);st.sheet=null;render();toast(L(`Đã lập lại thực đơn tuần. Còn ${qLeft('rg')} lượt`,`Rebuilt this week’s menu. ${qLeft('rg')} left`));break;
  case 'rday':st.rday=+v;render();break;
  case 'rrec':{const j=v.lastIndexOf(':');st.rr={id:v.slice(0,j),s:+v.slice(j+1)||1};st.rfrom=st.scr==='today'?'today':'week';go('rrec');break}
+ case 'rservset':if(st.rr){const x=$('.prul'),sl=x?x.scrollLeft:0;st.rr.s=Math.min(10,Math.max(0.5,+v));render();const y=$('.prul');if(y){y.scrollLeft=sl;const o=y.querySelector('.on');if(o)o.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest',inline:'center'})}}break;
  case 'rserv':if(st.rr)st.rr.s=Math.min(12,Math.max(0.25,Math.round((st.rr.s+ +v)*4)/4));render();break;
  case 'rcookgo':st.rcs=0;rStopT();st.rct=null;go('rcook');break;
  case 'rnext':case 'rprev':st.rcs=(st.rcs||0)+(k==='rnext'?1:-1);render();break;
@@ -1131,6 +1131,7 @@ const mqW=matchMedia('(min-width:980px)');const devSet=()=>{st.dev=mqW.matches?'
 const fromHash=()=>{const h=location.hash.slice(1);if(h==='ob'){st.ob=0;st.from='';st.health=''}if(h&&S[h]&&h!==st.scr){st.scr=h;st.sheet=null;render();return true}return false};
 addEventListener('hashchange',fromHash);
 // An open sheet has its own history entry, so iOS edge-swipe and the back button close it.
+for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 addEventListener('popstate',e=>{if(SHPOP){SHPOP=false;return}if(st.sheet&&!(e.state&&e.state.hs)){st.sheet=null;renderSheet()}});
 // iOS keeps fixed sheets behind the on-screen keyboard; lift them by the part of the screen it covers.
 {const vv=globalThis.visualViewport,R=document.documentElement;if(vv){const kb=()=>{R.style.setProperty('--kb',Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop))+'px');R.style.setProperty('--vvh',Math.round(vv.height)+'px')};vv.addEventListener('resize',kb);vv.addEventListener('scroll',kb);kb()}}

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { adjustedItem, conditionsFromMed, dishParts, dayTotals, dishIngredientsEn, eatenMeals, eatenTotals, fold, headline, libraryItem, restoreEaten, searchDishes, stillEaten, sumItems, realRecipe, realWeek, weekShopping, checkDay, previewRebalance, withOverride } from "../src/app/real-week";
+import { adjustedItem, conditionsFromMed, dishParts, dayTotals, dishIngredientsEn, eatenMeals, eatenTotals, fold, headline, libraryItem, restoreEaten, searchDishes, stillEaten, sumItems, realRecipe, realWeek, weekShopping, checkDay, previewRebalance, withOverride, shopGroup } from "../src/app/real-week";
 
 describe("app real week", () => {
   it("builds seven days from the library and the same seed gives the same week", () => {
@@ -178,5 +178,18 @@ describe("meal balance", () => {
         }
       }
     }
+  });
+});
+
+describe("shopGroup", () => {
+  it("puts each ingredient on a sensible shelf", () => {
+    expect(shopGroup("Eggplant, raw")).toBe("veg");
+    expect(shopGroup("Egg, whole, raw, fresh")).toBe("protein");
+    expect(shopGroup("Sugar-apples, (sweetsop), raw")).toBe("veg");
+    expect(shopGroup("Sugars, granulated")).toBe("season");
+    expect(shopGroup("Soup, ramen noodle, any flavor, dry")).toBe("starch");
+    expect(shopGroup("Mung beans, mature seeds, sprouted, raw")).toBe("veg");
+    expect(shopGroup("Yambean (jicama), raw")).toBe("veg");
+    expect(shopGroup("Milk, whole, 3.25% milkfat")).toBe("other");
   });
 });

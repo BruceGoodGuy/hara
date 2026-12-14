@@ -419,7 +419,7 @@ svg.i.s{width:18px;height:18px}
 .trip.on b{color:var(--oninv)}
 .shi{gap:12px}
 .shi input[type=checkbox]{width:22px;height:22px;accent-color:var(--fib);flex:none}
-.pxin{width:92px;min-height:42px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:600 15px var(--fu);padding:0 10px;text-align:right;flex:none}
+.pxin{width:92px;min-height:42px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:600 16px var(--fu);padding:0 10px;text-align:right;flex:none}
 .pxsum{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--sunk)}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 .grid3 .field{margin-top:6px;min-height:46px}
@@ -632,3 +632,14 @@ svg.i.s{width:18px;height:18px}
 #screen.enter{animation:fade .2s var(--ease)}
 @keyframes enter{from{opacity:0;transform:translateY(6px)}}
 details[open]>:not(summary){animation:enter .2s var(--ease)}
+/* 0046 feels like an app: no zoom, no text selection or long-press menu outside fields */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overscroll-behavior-y:none}
+body{overscroll-behavior-y:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg{-webkit-user-drag:none}
+/* 0046 four fixes */
+.mrow .mcl{display:grid;gap:2px;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit}
+.mrow .mb{display:block;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden;margin-top:4px}
+.mrow .mb i{display:block;height:100%;border-radius:2px;background:var(--co);transition:width .25s var(--ease)}
+.shg{font:600 15px/1.3 var(--fu);color:var(--ink);margin:22px 0 4px}
+.chip[aria-pressed=true],.swpk .swk .chip[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:transparent;font-weight:600;box-shadow:var(--elev)}
