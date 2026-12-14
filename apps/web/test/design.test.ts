@@ -61,6 +61,6 @@ describe("design", () => {
     const js = readFileSync(at("src/app/hara-app.js"), "utf8");
     expect(js).not.toMatch(/fetch\(|XMLHttpRequest|https?:\/\//);
     const saved = js.match(/localStorage\.setItem\('bm2',JSON\.stringify\(\{([^}]*)\}/);
-    expect(saved?.[1].split(",").map((kv) => kv.split(":")[0]).sort()).toEqual(["fav", "lang", "taste", "theme", "view"]);
+    expect(saved?.[1].split(",").map((kv) => kv.split(":")[0]).sort()).toEqual(["fav", "lang", "nd", "nudge", "taste", "theme", "view"]);
   });
 });
