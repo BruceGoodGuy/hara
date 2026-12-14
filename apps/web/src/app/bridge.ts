@@ -10,10 +10,10 @@ import {
   saveProfile, saveWeighIn, screenTargets, setAiConsent, setHealthConsent, toApi, type AiDish, type ScreenProfile,
   type WeighIn,
 } from "./account";
-import { eatenMeals, stillEaten, type RealDay } from "./real-week";
+import { eatenMeals, restoreEaten, type RealDay, type Swaps } from "./real-week";
 
 interface AppHandle {
-  st: { prof: ScreenProfile; fresh: boolean; newb: boolean; scr: string; w: number; checked: boolean; ate?: string[] };
+  st: { prof: ScreenProfile; fresh: boolean; newb: boolean; scr: string; w: number; checked: boolean; ate?: string[]; swap?: Swaps };
   render: () => void; toast: (m: string) => void; act: (a: string) => void; today: () => RealDay | undefined;
   go: (s: string) => void;
 }
@@ -97,13 +97,13 @@ function keepSeed(seed: number) {
   }
 }
 
-async function keepMeals(day: RealDay | undefined, eaten: readonly string[]) {
+async function keepMeals(day: RealDay | undefined, eaten: readonly string[], swaps: Swaps = {}) {
   if (!account) return;
   if (!consent) {
-    if (!asked) askConsent(() => keepMeals(day, eaten));
+    if (!asked) askConsent(() => keepMeals(day, eaten, swaps));
     return;
   }
-  if (!(await saveMeals(today(), eatenMeals(day, eaten)))) app()?.toast(device().mealsError ?? "");
+  if (!(await saveMeals(today(), eatenMeals(day, eaten, swaps)))) app()?.toast(device().mealsError ?? "");
 }
 
 async function keepWeight(kg: number) {
@@ -152,7 +152,7 @@ function askConsent(then: () => Promise<void>) {
     return n;
   },
   reseed: (n: number) => keepSeed(n),
-  ate: (day: RealDay | undefined, eaten: string[]) => void keepMeals(day, eaten),
+  ate: (day: RealDay | undefined, eaten: string[], swaps?: Swaps) => void keepMeals(day, eaten, swaps),
   aiDish: (likeId: string) => void askAiDish(likeId),
   aiRecipe,
   aiIngredientsEn: (id: string) => aiDishes.get(id)?.lines.map((l) => l.en) ?? null,
@@ -203,7 +203,11 @@ void (async () => {
     a.st.checked = last.day === today();
   }
   const eaten = meals?.find((d) => d.day === today())?.meals;
-  if (eaten?.length) a.st.ate = stillEaten(a.today(), eaten);
+  if (eaten?.length) {
+    const r = restoreEaten(a.today(), eaten);
+    a.st.ate = r.ate;
+    a.st.swap = r.swaps;
+  }
   a.render();
   if (a.st.scr === "today" && !a.st.checked) a.act("checkin");
 })();

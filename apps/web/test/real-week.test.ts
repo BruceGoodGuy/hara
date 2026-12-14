@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { conditionsFromMed, dishIngredientsEn, eatenMeals, eatenTotals, headline, stillEaten, realRecipe, realWeek, weekShopping } from "../src/app/real-week";
+import { conditionsFromMed, dayTotals, dishIngredientsEn, eatenMeals, eatenTotals, fold, headline, libraryItem, restoreEaten, searchDishes, stillEaten, sumItems, realRecipe, realWeek, weekShopping } from "../src/app/real-week";
 
 describe("app real week", () => {
   it("builds seven days from the library and the same seed gives the same week", () => {
@@ -84,5 +84,38 @@ describe("app real week", () => {
   it("talks to no server and stores nothing", () => {
     const src = readFileSync(fileURLToPath(new URL("../src/app/real-week.ts", import.meta.url)), "utf8");
     expect(src).not.toMatch(/fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|https?:\/\//);
+  });
+
+  it("finds library dishes without Vietnamese marks and scales a dish by its portion", () => {
+    expect(fold("Phở Bò Đặc Biệt")).toBe("pho bo dac biet");
+    const hits = searchDishes("pho");
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.every((h) => fold(h.name).includes("pho"))).toBe(true);
+    expect(searchDishes("zzzz-khong-co")).toEqual([]);
+    const id = hits[0]!.id;
+    const one = libraryItem(id, 1)!, two = libraryItem(id, 2)!;
+    expect(two.kcal).toBeCloseTo(one.kcal * 2, -1);
+    expect(libraryItem(id, 0)).toBeNull();
+    expect(libraryItem("no_such_dish", 1)).toBeNull();
+  });
+
+  it("counts what was eaten instead of the plan, saves it, and shows it again after a reload", () => {
+    const day = realWeek(2080, 128, 42)!.days[0]!;
+    const lib = libraryItem(searchDishes("")[0]!.id, 1.5)!;
+    const own = { name: "Trà sữa", portion: 1, kcal: 350, protein: 4, carbs: 60, fiber: 0 };
+    const swaps = { breakfast: [lib, own], snack: [own] };
+    const ate = ["breakfast", "lunch", "snack"];
+    const t = dayTotals(day, ate, swaps);
+    const lunch = eatenTotals(day, ["lunch"]);
+    expect(t.k).toBe(lunch.k + sumItems([lib, own]).k + 350);
+    const saved = eatenMeals(day, ate, swaps);
+    const bf = saved.find((m) => m.meal === "breakfast")!;
+    expect(bf.dishIds).toEqual([lib.id]);
+    expect(bf.items).toEqual([lib, own]);
+    expect(bf.kcal).toBe(sumItems([lib, own]).k);
+    expect(saved.find((m) => m.meal === "lunch")!.items).toBeUndefined();
+    const back = restoreEaten(day, saved);
+    expect(back.ate.sort()).toEqual([...ate].sort());
+    expect(back.swaps).toEqual(swaps);
   });
 });

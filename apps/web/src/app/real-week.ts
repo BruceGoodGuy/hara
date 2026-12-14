@@ -155,17 +155,77 @@ export function weekShopping(week: RealWeek): { vi: string; en: string; grams: n
     .sort((a, b) => b.grams - a.grams);
 }
 
-export interface EatenMeal { meal: string; dishIds: string[]; kcal: number; protein: number; carbs: number; fiber: number }
+/**
+ * Something actually eaten in place of the plan: a library dish (id set, numbers from the library
+ * times the portion) or the person's own entry (name and numbers they typed, portion 1).
+ */
+export interface LogItem { id?: string; name: string; portion: number; kcal: number; protein: number; carbs: number; fiber: number }
+/** Meal key to what was actually eaten. A meal with an entry here counts as eaten. */
+export type Swaps = Record<string, LogItem[]>;
 
-/** One saved entry per meal marked eaten: its dishes and totals, computed by the same code as the screen. */
-export function eatenMeals(day: RealDay | undefined, eaten: readonly string[]): EatenMeal[] {
-  if (!day) return [];
-  return day.meals
-    .filter((m) => eaten.includes(m.meal))
-    .map((m) => {
-      const t = eatenTotals({ ...day, meals: [m] }, [m.meal]);
-      return { meal: m.meal, dishIds: m.items.map((i) => i.id), kcal: t.k, protein: t.p, carbs: t.c, fiber: t.f };
-    });
+export interface EatenMeal { meal: string; dishIds: string[]; kcal: number; protein: number; carbs: number; fiber: number; items?: LogItem[] }
+
+const r1 = (x: number) => Math.round(x * 10) / 10;
+
+/** A library dish at a portion, with its numbers from the library's nutrition. */
+export function libraryItem(id: string, portion = 1): LogItem | null {
+  const d = byId.get(id);
+  if (!d || !(portion >= 0.25 && portion <= 10)) return null;
+  const n = d.nutrition;
+  return { id, name: d.title, portion, kcal: Math.round(n.kcal * portion), protein: r1(n.protein_g * portion), carbs: r1(n.carbs_g * portion), fiber: r1(n.fiber_g * portion) };
+}
+
+/** Lower case without Vietnamese marks, so "pho" finds "Phở". */
+export const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase().trim();
+
+/** Library dishes whose name holds every word typed, best match (name starts with it) first. */
+export function searchDishes(q: string, limit = 40): { id: string; name: string; kcal: number; protein: number }[] {
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  return dishes
+    .map((d) => ({ d, t: fold(d.title) }))
+    .filter(({ t }) => words.every((w) => t.includes(w)))
+    .sort((a, b) => (words.length && b.t.startsWith(words[0]!) ? 1 : 0) - (words.length && a.t.startsWith(words[0]!) ? 1 : 0) || a.t.localeCompare(b.t))
+    .slice(0, limit)
+    .map(({ d }) => ({ id: d.id, name: d.title, kcal: Math.round(d.nutrition.kcal), protein: Math.round(d.nutrition.protein_g) }));
+}
+
+export function sumItems(items: readonly LogItem[]): { k: number; p: number; c: number; f: number } {
+  const t = { k: 0, p: 0, c: 0, f: 0 };
+  for (const it of items) { t.k += it.kcal; t.p += it.protein; t.c += it.carbs; t.f += it.fiber; }
+  return { k: Math.round(t.k), p: Math.round(t.p), c: Math.round(t.c), f: Math.round(t.f) };
+}
+
+/** Totals of the day: planned dishes for meals marked eaten, what was actually eaten for swapped meals. */
+export function dayTotals(day: RealDay | undefined, eaten: readonly string[], swaps: Swaps = {}): { k: number; p: number; c: number; f: number } {
+  const t = eatenTotals(day, eaten.filter((m) => !swaps[m]));
+  for (const items of Object.values(swaps)) {
+    const s = sumItems(items);
+    t.k += s.k; t.p += s.p; t.c += s.c; t.f += s.f;
+  }
+  return t;
+}
+
+/** One saved entry per meal eaten: its dishes and totals, computed by the same code as the screen. */
+export function eatenMeals(day: RealDay | undefined, eaten: readonly string[], swaps: Swaps = {}): EatenMeal[] {
+  const out: EatenMeal[] = [];
+  for (const m of day?.meals ?? []) {
+    if (!eaten.includes(m.meal) || swaps[m.meal]) continue;
+    const t = eatenTotals({ ...day!, meals: [m] }, [m.meal]);
+    out.push({ meal: m.meal, dishIds: m.items.map((i) => i.id), kcal: t.k, protein: t.p, carbs: t.c, fiber: t.f });
+  }
+  for (const [meal, items] of Object.entries(swaps)) {
+    if (!items.length) continue;
+    const t = sumItems(items);
+    out.push({ meal, dishIds: items.flatMap((i) => (i.id ? [i.id] : [])), kcal: t.k, protein: t.p, carbs: t.c, fiber: t.f, items: items.map((i) => ({ ...i })) });
+  }
+  return out;
+}
+
+/** What today's saved entries mean on screen: meals eaten as planned, and meals with what was eaten instead. */
+export function restoreEaten(day: RealDay | undefined, saved: readonly EatenMeal[]): { ate: string[]; swaps: Swaps } {
+  const swaps: Swaps = {};
+  for (const s of saved) if (s.items?.length) swaps[s.meal] = s.items.map((i) => ({ ...i }));
+  return { ate: [...stillEaten(day, saved.filter((s) => !s.items?.length)), ...Object.keys(swaps)], swaps };
 }
 
 /** Meals saved earlier today that still match today's menu dish for dish, so they can show as eaten again. */

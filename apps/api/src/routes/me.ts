@@ -166,8 +166,16 @@ const Num = (max: number) => z.number().min(0).max(max);
 const MealDay = z.strictObject({
   meals: z.array(z.strictObject({
     meal: z.enum(["breakfast", "lunch", "dinner", "snack"]),
-    dishIds: z.array(z.string().regex(/^[a-z0-9_-]{1,64}$/)).max(8),
+    dishIds: z.array(z.string().regex(/^[a-z0-9_-]{1,64}$/)).max(12),
     kcal: Num(5000), protein: Num(400), carbs: Num(800), fiber: Num(200),
+    // What was actually eaten when it differs from the plan: library dishes (id) or the person's own
+    // entries (name and numbers they typed). Stored inside the same encrypted blob.
+    items: z.array(z.strictObject({
+      id: z.string().regex(/^[a-z0-9_-]{1,64}$/).optional(),
+      name: z.string().trim().min(1).max(60),
+      portion: z.number().min(0.25).max(10),
+      kcal: Num(5000), protein: Num(400), carbs: Num(800), fiber: Num(200),
+    })).max(12).optional(),
   })).max(4).refine((m) => new Set(m.map((x) => x.meal)).size === m.length, "one entry per meal"),
 });
 
