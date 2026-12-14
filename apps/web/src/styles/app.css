@@ -344,7 +344,7 @@ svg.i.s{width:18px;height:18px}
 /* weight trend and adjustment */
 .wch{width:100%;height:auto;display:block;margin-top:12px}
 .spk{width:64px;height:30px;flex:none}
-.wrow{background:var(--surface);border:1px solid var(--line)}
+.wrow{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:8px}
 .tdee{margin-top:12px;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
 .tr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px}
 .tr .n{font-size:26px}
@@ -456,6 +456,7 @@ svg.i.s{width:18px;height:18px}
  .toast{position:fixed}
  .ob{min-height:calc(100dvh - 44px)}
  body:has(.scrim){overflow:hidden}
+ .sheet{bottom:var(--kb,0px);max-height:calc(var(--vvh,100dvh) - 16px);overscroll-behavior:contain}
 }
 @media (min-width:980px){
  .top{display:flex}
@@ -521,3 +522,12 @@ svg.i.s{width:18px;height:18px}
 .nudge{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--co);border-radius:12px;background:transparent}
 .nbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .rbm{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+/* Dish picker: sticky search, kind filter, selected state */
+.swsrch{position:sticky;top:-6px;z-index:2;background:var(--surface);margin:0 -20px;padding:4px 20px 8px}
+.swk{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.swk::-webkit-scrollbar{display:none}
+.swk .chip{min-height:36px;white-space:nowrap;flex:none;font-size:13px}
+.swk .chip[aria-pressed="true"]{background:var(--co);border-color:var(--co);color:var(--onco)}
+.swh{margin:14px 0 2px}
+.swon{background:var(--cos);border-radius:12px;padding-left:8px;padding-right:8px}
+.swon .swok{color:var(--co);font-weight:600}

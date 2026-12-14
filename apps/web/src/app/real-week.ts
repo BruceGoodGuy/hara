@@ -234,9 +234,10 @@ export function adjustedItem(id: string, portion: number, levels: Levels, lang: 
 export const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase().trim();
 
 /** Library dishes whose name holds every word typed, best match (name starts with it) first. */
-export function searchDishes(q: string, limit = 40): { id: string; name: string; kcal: number; protein: number }[] {
+export function searchDishes(q: string, limit = 40, kind = ""): { id: string; name: string; kcal: number; protein: number }[] {
   const words = fold(q).split(/\s+/).filter(Boolean);
   return dishes
+    .filter((d) => !kind || d.kind === kind)
     .map((d) => ({ d, t: fold(d.title) }))
     .filter(({ t }) => words.every((w) => t.includes(w)))
     .sort((a, b) => (words.length && b.t.startsWith(words[0]!) ? 1 : 0) - (words.length && a.t.startsWith(words[0]!) ? 1 : 0) || a.t.localeCompare(b.t))
@@ -366,4 +367,15 @@ export function previewRebalance(
   if (!changes.length) return null;
   const after = checkDay(withOverride(day, override), eaten, swaps, target)!;
   return { override, changes, gap: after.gap };
+}
+
+/** Dishes of one kind (or all) that suit a meal first, then the rest, by name. For browsing without a search. */
+export function browseDishes(meal: string, kind = "", limit = 60): { id: string; name: string; kcal: number; protein: number }[] {
+  const m = meal as MenuMeal;
+  return dishes
+    .filter((d) => !kind || d.kind === kind)
+    .map((d) => ({ d, fit: d.meals.includes(m as never) ? 0 : 1, t: fold(d.title) }))
+    .sort((a, b) => a.fit - b.fit || a.t.localeCompare(b.t))
+    .slice(0, limit)
+    .map(({ d }) => ({ id: d.id, name: d.title, kcal: Math.round(d.nutrition.kcal), protein: Math.round(d.nutrition.protein_g) }));
 }
