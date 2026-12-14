@@ -166,5 +166,6 @@
   "app.aiWorking": "AI đang viết món, chờ chút nhé.",
   "app.aiQuota": "Hết lượt món mới trong kỳ này.",
   "app.aiOff": "Gợi ý món AI chưa được bật.",
+  "app.aiEstimateUnusable": "AI chưa tách được món này. Bạn tự nhập số giúp mình nhé.",
   "app.aiError": "AI chưa viết được món. Thử lại sau nhé."
 }

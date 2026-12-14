@@ -501,3 +501,6 @@ svg.i.s{width:18px;height:18px}
 .mtin input{width:100%;min-width:0;border:0;background:none;color:var(--ink);font:600 30px/1.15 var(--fn);padding:0;outline:none}
 .mtin span{font:600 14px var(--fu);color:var(--ink3)}
 .manerr{margin-top:12px;color:light-dark(#B3261E,#FF8A80);font:600 14px var(--fu)}
+.swai{margin-top:10px;gap:8px}
+.swai[disabled]{opacity:.7}
+.swaino{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--cos)}

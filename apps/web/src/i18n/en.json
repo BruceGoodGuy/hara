@@ -166,5 +166,6 @@
   "app.aiWorking": "AI is writing a dish, one moment.",
   "app.aiQuota": "No new dishes left this period.",
   "app.aiOff": "AI dish suggestions aren't turned on yet.",
+  "app.aiEstimateUnusable": "AI couldn't break this dish down. Type the numbers in instead.",
   "app.aiError": "AI couldn't write a dish. Try again later."
 }
