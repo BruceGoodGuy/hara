@@ -214,7 +214,7 @@ svg.i.s{width:18px;height:18px}
 .crow.done .ctext2{opacity:.45;text-decoration:line-through;text-decoration-thickness:1px}
 .ctext2{font:500 18px/1.45 var(--fu);padding-top:9px}
 .crow .tbtn{margin-top:12px}
-.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.hscroll{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;margin:12px -20px 0;padding:0 20px 4px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
 .hf{flex:none;width:120px;scroll-snap-align:start}
 .remind{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -586,3 +586,4 @@ svg.i.s{width:18px;height:18px}
 .lv[aria-pressed=true]{color:var(--ink);font-weight:600}
 .lv[aria-pressed=true] i{width:16px;height:16px;margin-top:-1px;background:var(--co);border-color:var(--co)}
 .lv:focus-visible{outline:2px solid var(--co);outline-offset:-2px;border-radius:10px}
+.hf>.sm{display:block;line-height:1.35}
